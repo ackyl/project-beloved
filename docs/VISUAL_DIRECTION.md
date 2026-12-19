@@ -46,4 +46,4 @@ Gold corners mark what Grab will pick up. A gold pointer identifies the current 
 
 ## Audio and assets
 
-Web Audio cues and ambient sound start muted. Local [artwork and prompts](ART_SOURCES.md) document the generated environment, equipment and opening illustration. The android, body variations, neighbors, tiles, effects and smaller props are drawn in code. Pixelify Sans, Barlow and Space Mono are bundled in [public/fonts](../public/fonts/) with their licenses.
+The [Garden Steps score](AUDIO_LICENSES.md) starts with gameplay and sits behind the synthesized actions, machinery and street sounds. Local [artwork and prompts](ART_SOURCES.md) document the generated environment, equipment and opening illustration. The android, body variations, neighbors, tiles, effects and smaller props are drawn in code. Pixelify Sans, Barlow and Space Mono are bundled in [public/fonts](../public/fonts/) with their licenses.

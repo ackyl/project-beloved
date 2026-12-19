@@ -19,7 +19,7 @@ Open the local URL printed by Vite and choose **Start** from the main menu. Star
 
 The v0.3 slice is playable end to end. Search one city block for 25 authored deaths. Some deaths leave a body with a physical property, and every body with that property behaves the same way anywhere: spring-loaded bodies bounce things, flattened bodies bridge and glide, charged bodies run machines from energy sockets, magnetized bodies stick to scrap metal, and inflated bodies float and ride updrafts. Carry, throw, stack and combine them to reach new places, and check the Death Board for hints from Rook and the properties you have found. Four neighbours react as the story develops.
 
-The main menu covers the basic controls. A longer guide is available from Pause. Audio starts muted. Progress saves in the browser. **Start over…** in the pause menu erases it after confirmation.
+The main menu covers the basic controls. A longer guide is available from Pause. The music and effects start when you choose Start. The speaker button mutes both and remembers your choice. Progress saves in the browser. **Start over…** in the pause menu erases it after confirmation.
 
 ## Controls
 

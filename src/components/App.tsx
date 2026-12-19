@@ -353,7 +353,17 @@ export function App() {
       </main>
     );
   }
-  if (!started) return <MainMenu start={() => setStarted(true)} />;
+  if (!started) {
+    return (
+      <MainMenu
+        start={() => {
+          sound.start();
+          setAudio(sound.enabled);
+          setStarted(true);
+        }}
+      />
+    );
+  }
 
   const unique = uniqueDeaths(g);
   const properties = Object.keys(g.traits).length;
@@ -388,12 +398,8 @@ export function App() {
             title={audio ? "Mute audio" : "Enable audio"}
             aria-label={audio ? "Mute audio" : "Enable audio"}
             aria-pressed={audio}
-            onClick={async () => {
-              try {
-                await sound.toggle();
-              } catch {
-                sound.enabled = false;
-              }
+            onClick={() => {
+              sound.toggle();
               setAudio(sound.enabled);
             }}
           >

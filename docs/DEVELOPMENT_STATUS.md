@@ -26,6 +26,8 @@
 
 ## Verification
 
+**Garden Steps soundtrack.** An original 40.85-second instrumental loop now plays behind the game. Chromium production preview checks covered playback after Start, a single looping source, saved mute preference, and suspension and resumption across portrait rotation. Typecheck, all 139 tests, and the production build passed.
+
 **Main menu.** The opening screen uses generated [hero art](../public/menu-hero.jpg), the game title, Start, and three quick instructions. ImageGen brief: A sunlit solarpunk rooftop with a ceramic android, spare shell, and spring. Verified the menu and launch in the Chromium production preview at 1280×720, 667×375, and 568×320, including the portrait prompt, return to landscape, and reload. Typecheck, all 138 tests, and the production build passed.
 
 **Landscape play.** Chromium touch emulation checked the rotate prompt at 375×667 and resumed the same game at 667×375 and 568×320. The simulation and keyboard commands stayed stopped in portrait, held movement cleared, and an open pause menu returned in landscape. Typecheck, all 138 tests, and the production build passed.

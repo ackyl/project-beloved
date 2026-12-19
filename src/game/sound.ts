@@ -1,26 +1,80 @@
-// Short synthesized cues. Audio never drives simulation or conveys a clue alone.
+const MUTE_KEY = "project-beloved/audio-muted";
+const MUSIC_GAIN = 0.31;
+
+// The score and short synthesized cues share the same playback and mute state.
 export class Sound {
   private ctx: AudioContext | null = null;
+  private music?: Promise<void>;
+  private foreground = true;
   enabled = false;
-  async toggle() {
-    if (this.enabled) {
-      this.enabled = false;
-      await this.ctx?.suspend();
-      return;
+
+  start() {
+    let muted = false;
+    try {
+      muted = localStorage.getItem(MUTE_KEY) === "1";
+    } catch {
+      // A blocked preference store should not prevent playback.
     }
-    if (!window.AudioContext) return;
-    this.ctx ??= new AudioContext();
-    await this.ctx.resume();
-    this.enabled = true;
-    this.tone(370, 0.07, 0.026);
+    this.setEnabled(!muted);
   }
+
+  toggle() {
+    this.setEnabled(!this.enabled);
+    if (!this.ctx) return;
+    try {
+      localStorage.setItem(MUTE_KEY, this.enabled ? "0" : "1");
+    } catch {
+      // The toggle still applies for the current session.
+    }
+  }
+
   silence() {
-    if (this.ctx?.state === "running") void this.ctx.suspend();
+    this.foreground = false;
+    this.updateContext();
   }
+
   wake() {
-    if (this.enabled && this.ctx?.state === "suspended")
-      void this.ctx.resume().catch(() => {});
+    this.foreground = true;
+    this.updateContext();
   }
+
+  private setEnabled(enabled: boolean) {
+    if (enabled && !this.ctx) {
+      try {
+        this.ctx = new AudioContext();
+      } catch {
+        return;
+      }
+    }
+    this.enabled = enabled;
+    this.updateContext();
+    if (enabled && this.ctx) {
+      this.music ??= this.playMusic(this.ctx).catch(() => {
+        this.music = undefined;
+      });
+    }
+  }
+
+  private updateContext() {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === "closed") return;
+    const update = this.enabled && this.foreground ? ctx.resume() : ctx.suspend();
+    void update.catch(() => {});
+  }
+
+  private async playMusic(ctx: AudioContext) {
+    const response = await fetch("/audio/garden-steps.mp3");
+    if (!response.ok) throw new Error("Could not load the score");
+    const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    gain.gain.value = MUSIC_GAIN;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+  }
+
   private tone(
     freq: number,
     dur: number,

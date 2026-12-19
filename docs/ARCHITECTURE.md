@@ -36,7 +36,7 @@ src/
     interact.ts        E targets and prompts
     twist.ts           feedstock, the dark, the paper, the party
     save.ts            versioned local save with validation
-    sound.ts           optional Web Audio cues
+    sound.ts           Web Audio cues, looping score and shared mute preference
     data/deaths.ts     the Death Board registry, including the property each death leaves
     data/traits.ts     the five body properties and their physical parameters
     data/neighbours.ts state-keyed lines and reactions
@@ -89,7 +89,8 @@ src/
 
 Keyboard and touch feed the same movement and action commands. The right D-pad supplies directional input and the left buttons supply Grab / Throw and Use. The first-visit guide can be reopened from Pause.
 
-- Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), audio muted by default, and Esc to pause from anywhere.
+- Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), and Esc to pause from anywhere.
+- Start unlocks Web Audio and starts the local score if audio is enabled. Music and cues share the speaker toggle and suspend in portrait or when the page loses focus.
 - Death cards are announced through a polite live region.
 - GameCanvas decodes the five world images before starting the loop. Each tile spans 16 logical pixels, drawn at twice that resolution for art and scaled to the viewport with CSS pixelated rendering. The camera shows 304 logical pixels vertically on desktop and 238 on short screens, with a width cap of 730.
 - Scenery composes the block into a transparent 3584 × 1056 canvas once per scene. The panorama scrolls behind it. The renderer draws interactive objects, moving machines, bodies and effects each frame. The DOM positions dialogue using the shared logical camera coordinates. The separate guide illustration never appears on the gameplay canvas.
