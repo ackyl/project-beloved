@@ -116,6 +116,41 @@ function metalAbove(g: Game, b: Box) {
   return null;
 }
 
+/** Two boxes side by side, close enough for one magnet to hold the other. */
+function magnetsTouch(a: Box, b: Box) {
+  const vertical = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  if (vertical < 0.3) return false;
+  const left = a.x - (b.x + b.w),
+    right = b.x - (a.x + a.w);
+  return Math.abs(left) <= MAGNET_SNAP || Math.abs(right) <= MAGNET_SNAP;
+}
+
+/**
+ * Lets go of any stuck magnet that no longer touches scrap metal, directly or through a
+ * chain of stuck magnets. A loaded save can hold one whose metal is gone (a level change or
+ * an edited save); it then falls instead of hanging in the air. Returns how many let go.
+ */
+export function releaseLooseMagnets(g: Game) {
+  const stuck = g.bodies.filter((b) => b.anchored);
+  const held = new Set(stuck.filter((b) => metalBeside(g, b, -1) !== null || metalBeside(g, b, 1) !== null || metalAbove(g, b) !== null));
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const b of stuck)
+      if (!held.has(b) && [...held].some((a) => magnetsTouch(a, b))) {
+        held.add(b);
+        grew = true;
+      }
+  }
+  let released = 0;
+  for (const b of stuck)
+    if (!held.has(b)) {
+      b.anchored = false;
+      b.grounded = false;
+      released++;
+    }
+  return released;
+}
+
 /**
  * A magnetized body in the air snaps onto scrap metal beside or above it, or
  * onto the side of another magnetized body that is already stuck. Once stuck

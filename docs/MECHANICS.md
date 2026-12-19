@@ -156,7 +156,9 @@ Saving during the dark resumes as "feedstock low", so the twist is never skipped
 
 **Saving**
 
-Progress saves in the browser (save version 2): the attempt count, the board, every body and prop with its property and whether it is stuck, discovered properties, one-off remarks already made, talk counts, crumbs and twist state. Version 1 saves still load, with plain bodies. A body whose saved box overlaps a wall slightly is nudged to the nearest free spot; one buried deeper is dropped. It saves on each death, respawn and twist step, every 5 s, and when the page is hidden or closed. **Start over…** in the pause menu erases it after a confirmation.
+Progress saves in the browser (save version 2): the attempt count, the board, every body and prop with its property and whether it is stuck, discovered properties, one-off remarks already made, talk counts, crumbs and twist state. Version 1 saves still load, with plain bodies. A body whose saved box overlaps a wall slightly is nudged to the nearest free spot; one buried deeper is dropped. Saved stuck magnets are re-checked on load: one that no longer touches scrap metal, directly or through a chain of stuck magnets, lets go and falls. It saves on each death, respawn and twist step, every 5 s, and when the page is hidden or closed. **Start over…** in the pause menu erases it after a confirmation.
+
+**Copy playtest notes** in the pause menu copies a plain-text log of the session since the page opened: play time (paused time is not simulated, so not counted), deaths and new discoveries with their times, the first body of each property, the first spring bounce and magnet stick, powering the freight lift and the yard fan, reaching Bas's loft and the twist, plus which of the spring, lift, fan and loft milestones were not reached. The log is not saved, so a reload starts a new one. If the browser blocks copying, the notes appear in a box to select.
 
 ## Edge cases
 

@@ -4,7 +4,7 @@ import { isTrait, type TraitId } from "./data/traits";
 import type { NeighbourId } from "./level/level";
 import { isFree } from "./physics";
 import { createGame, type Body, type Game } from "./state";
-import { bodySize, freeSpot } from "./traits";
+import { bodySize, freeSpot, releaseLooseMagnets } from "./traits";
 
 // One versioned, fully local save. Anything that doesn't validate is dropped,
 // and a payload that doesn't validate at all gives a fresh game. Version 2
@@ -125,6 +125,8 @@ export function restore(data: unknown, base: () => Game = createGame): Game | nu
     g.bodies.push(body);
   }
   g.nextId = g.bodies.length;
+  // Saved magnets are re-checked against the level rather than trusted.
+  releaseLooseMagnets(g);
   return g;
 }
 
