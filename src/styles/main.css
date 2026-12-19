@@ -389,8 +389,19 @@ kbd {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, calc(50% - 6px)), 1fr));
   gap: 12px;
+}
+@media (max-width: 520px) {
+  .shelf li {
+    padding: 8px 9px 10px;
+  }
+  .shelf .line {
+    font-size: 13px;
+  }
+  .shelf .meta {
+    font-size: 11px;
+  }
 }
 .shelf li {
   display: grid;

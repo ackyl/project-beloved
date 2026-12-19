@@ -1,4 +1,4 @@
-import { CORPSE_SIZES, PLAYER_H, PLAYER_W, PROP_SIZES } from "./balance";
+import { PLAYER_H, PLAYER_W, PROP_SIZES } from "./balance";
 import { buildBlock } from "./level/block";
 import type { Level, NeighbourId, PropKind } from "./level/level";
 import type { Box } from "./physics";
@@ -113,7 +113,6 @@ export type GameEvent =
 /** Short-lived visual effects. Not saved. */
 export type Fx = { kind: "dust" | "boing" | "spark" | "clank" | "pop" | "splash"; x: number; y: number; tick: number };
 
-export const corpseSize = (pose: CorpsePose) => CORPSE_SIZES[pose];
 
 export function newPlayer(level: Level): Player {
   return {

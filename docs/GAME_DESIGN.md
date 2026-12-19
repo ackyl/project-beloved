@@ -2,7 +2,8 @@
 
 ## Concept
 
-**Status:** v0.2 slice implemented (Chunks 0–4). It replaces the v0.1 mining slice *Below, Beloved*, which remains in git history at `ca6f8c1`.
+**Status:** v0.3 slice implemented: the v0.2 slice (Chunks 0–4) plus *Every Death Leaves a Tool*, the body-property sandbox. It replaces the v0.1 mining slice *Below, Beloved*, which remains in git history at `ca6f8c1`.
+**Hook:** an immortal android trying to become human by dying, in a world where every body it leaves behind becomes a new tool.
 **Genre:** 2D side-view sandbox platformer. Absurdist comedy with a heartwarming core.
 **Platform:** Desktop and mobile browsers with keyboard or touch controls.
 
@@ -13,7 +14,7 @@ A cheerful maintenance android finds a torn scrap of paper that reads **"ONLY HU
 **Pillars**
 
 1. **Dying is the verb, and it's funny.** Each new way to die is a small discovery. It earns a card on the Death Board and a line in the android's research log, for example: *"Attempt 37: still not human. Learned: pigeons are a community."*
-2. **Your past is physical.** Every body stays. You can grab it, throw it, stack it, or use it as a doorstop, a counterweight or a ladder. Some deaths are only reachable by standing on your previous selves.
+2. **Your past is physical, and useful.** Every body stays. You can grab it, throw it, stack it, or use it as a doorstop, a counterweight or a ladder. Some deaths leave a body with a property (springy, flat, charged, magnetized, inflated) that changes what it can do anywhere in the block. Death is a way of making tools, and some deaths are only reachable with the tools earlier deaths made.
 3. **A neighbourhood that notices.** Four residents react to your deaths, remember them and slowly change how they treat you. The twist is built from what they have been quietly doing.
 4. **Dumpster-cozy, never grim.** The setting is a sun-bleached slum with solar panels, laundry lines, rooftop gardens, rust and patched tarps. There is no neon and no gore. Deaths are sparks, loose bolts, a comic sound and a stiff pose.
 5. **Endless by design.** There is no fail state. Completing the Death Board is the long goal. The twist lands partway through, and play continues afterwards.
@@ -24,7 +25,17 @@ Deaths are slapstick, environmental and specific to this city: trams, compactors
 
 ## Core loop
 
-Explore the block, try a new stunt, respawn at the replicator, and check the Death Board for hints. Use old bodies to reach new setups and talk to neighbours as their reactions change.
+Explore the block, try a new stunt, respawn at the replicator, and check the Death Board for hints. Look at each machine and ask what it would do to a body, carry the bodies it makes somewhere else, and combine them to reach new setups. Talk to neighbours as their reactions change.
+
+## Every death leaves a tool
+
+**Creative anchor:** what if every death permanently expanded the possibilities of the playground?
+
+- **Properties, not keys.** A property is a physical rule that applies to any body that has it, in any place: any spring bounces, any charged body powers any socket, any magnetized body sticks to any scrap metal. No body opens one particular door.
+- **Machines make and change bodies.** A machine kills the android and leaves a body with a property, or works on an old body you carry to it: the service station tightens springs, the power strip charges, the tram and the vending machine flatten, the crane magnetizes what it carries, Bas's tyre pump inflates, and the compactor squashes any property out of a body.
+- **Several answers.** The loft, the fire escape balcony, the crow's nest and the power line can each be reached in more than one way: the lift, a spring, stuck magnets, stacked bodies, or a balloon in the fan's updraft.
+- **Progression is understanding.** There is no skill tree, currency or crafting menu. The Death Board's *Useful bodies* shelf records each property the first time it turns up, with the body and one sentence.
+- **Onboarding.** The first property is a few steps from spawn: the android's own service station tightens its knee springs until they go *sproing*. The fire escape's lower flight has rusted off just outside the door, so the springy body has an obvious use within a minute.
 
 ## Playable scope
 
@@ -34,9 +45,9 @@ A small playable area, about 4–5 screens wide and 3 screens tall. The level is
 
 | Area | Contents |
 | --- | --- |
-| **The Building**, a 3-floor walk-up | **Ground:** the android's flat, with the **Replicator pod** where you respawn and the **Death Board**, a corkboard of polaroids. **Floor 2:** neighbours' flats and a shared stairwell with a ladder. **Roof:** solar panels, Juniper's planters, a water tank, an antenna and pigeons. |
-| **The Street** | Auntie Pell's noodle cart, a tipsy vending machine, a market power strip, a tram line with a stop, laundry lines strung between buildings, and a canal grate. |
-| **The Scrapyard** | Bas's yard, with a magnet crane, a trash compactor and the solar mirror array. |
+| **The Building**, a 3-floor walk-up | **Ground:** the android's flat, with the **Replicator pod** where you respawn, the android's **service station** (it tightens knee springs) and the **Death Board**, a corkboard of polaroids. **Floor 2:** neighbours' flats and a shared stairwell with a ladder. **Roof:** solar panels, Juniper's planters, a water tank, an antenna and pigeons. |
+| **The Street** | Auntie Pell's noodle cart, a tipsy vending machine, a market power strip, a tram line with a stop, laundry lines strung between buildings, a canal where old bodies float, a fire escape with a rusted-off lower flight, and a tin shack whose west wall is scrap metal. |
+| **The Scrapyard** | Bas's yard, with a magnet crane, a trash compactor and the solar mirror array. **Bas's loft** sits over the first scrap pile with his tyre pump; a dead freight lift climbs to it and runs off any charged body on its socket pad. The **yard fan** blows an updraft past the gantry and the **crow's nest**, where a lever runs the crane, and on into the sky. |
 
 **Neighbours**
 
@@ -44,7 +55,7 @@ A small playable area, about 4–5 screens wide and 3 screens tall. The level is
 | --- | --- | --- | --- |
 | **Auntie Pell** | Runs the noodle cart. Feeds you anyway ("you look thin"). | Sets up kitchen deaths. Keeps a tally on her chalkboard. | Donates her pots. |
 | **Rook** | A kid with a notebook who rates every death out of five stars. | Gives cryptic hints for locked Death Board slots. Says "boring" when you repeat a death. | Pins up the other half of the torn paper. |
-| **Bas** | The grumpy scrapyard keeper. | Runs the crane and the compactor. Carts away your oldest bodies "for scrap". | Has been feeding your bodies, and later his own things, into the replicator. |
+| **Bas** | The grumpy scrapyard keeper. | Runs the crane, the compactor, the lift and the fan. Carts away your oldest plain bodies "for scrap", and fetches bodies stuck out of reach if you ask twice. | Has been feeding your bodies, and later his own things, into the replicator. |
 | **Juniper** | A rooftop gardener and the solarpunk heart of the block. | Runs the irrigation and the planters. Unbothered by anything. | Grows something from your spare parts. |
 
 Their lines are short and state-driven. They change with the attempt count, specific deaths and twist progress. There are no dialogue trees.
@@ -74,7 +85,7 @@ Their lines are short and state-driven. They change with the attempt count, spec
 
 ## Out of scope
 
-Combat, enemies, health bars, timers or any fail state, procedural levels, dialogue trees, crafting trees, multiple districts, online features and accounts.
+Combat, enemies, health bars, timers or any fail state, procedural levels, dialogue trees, crafting trees or menus, skill trees, currency or shops, roguelike structure, multiple districts, online features and accounts.
 
 ## Success criteria
 
@@ -83,3 +94,4 @@ Combat, enemies, health bars, timers or any fail state, procedural levels, dialo
 3. Players laugh at death cards and go back to check hints on the Death Board.
 4. At least one playtester feels genuinely warm at the twist, not just amused.
 5. After the twist, players keep hunting for the remaining deaths.
+6. Players carry a transformed body somewhere it was not made and use it there, and find at least one solution nobody wrote down.

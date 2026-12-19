@@ -2,7 +2,7 @@
 
 ## Current build
 
-**The v0.2 slice is complete (Chunks 0–4).** Verified on November 23, 2026. Later commits added the sci-fi visual refresh, touch controls, and the first-visit guide.
+**v0.3, *Every Death Leaves a Tool*, is implemented** on branch `feature/every-death-leaves-a-tool` (December 19, 2026). It builds on the v0.2 slice (Chunks 0–4, verified November 23, 2026) and the later visual refresh, touch controls and first-visit guide.
 
 ## Milestones
 
@@ -12,9 +12,25 @@
 | 1. Platformer core | Tile collision, walking, variable jump with coyote time and buffering, ladders, one-way platforms, drop-through, camera, and grabbing, carrying, throwing and stacking props. The block is roughed in. | Typecheck, 40 tests and build passed. Played with keyboard events. |
 | 2. Death, corpses and the Death Board | Death classification, persistent bodies with poses and tints, the 40-body cap with Bas carting the oldest away, replicator respawn with a printing effect (under 3 s, skippable), death cards, the Death Board overlay, tram, compactor, canal, fryer, falls and bonks | Typecheck, 62 tests and build passed. Died in the canal in the browser. |
 | 3. The block and the neighbours | E interactions with prompts, four neighbours with state-keyed lines, speech bubbles and reactions, crane, vending machine, washing-line zip, planter, mirrors, drip, power line, Pell's bowls, pigeons, boredom, and Died of Embarrassment. All 20 deaths are reachable. | Typecheck, 85 tests and build passed. Talked to Pell in the browser. |
+| 5. Every death leaves a tool | Five body properties (spring-loaded, flattened, charged, magnetized, inflated) as data-driven universal rules; machines that apply them to any body; energy sockets with Bas's freight lift and the yard fan; Bas's loft, the crow's nest, the rusted fire escape, the tin shack wall; floating bodies in the canal; 5 new deaths (#21–25, twist now #26); the Useful bodies shelf, property cards and discovery card; grab-target highlight, landing squash and dust, new sounds; trait-aware neighbour lines and reactions; save version 2; stranded-body recovery by Bas; plain bodies carted first | Typecheck, 138 tests and build passed. Dev server and production preview checked in the browser (see below). |
 | 4. Twist, save and feel | Feedstock low, the dark rebuild, permanent mismatched parts, Rook's paper, #21 Died Laughing, the rooftop party, local save with validation, Start over, and sound cues | Typecheck, 94 tests and build passed. Played through the twist in the browser and checked the production build. |
 
 ## Verification
+
+**v0.3 (December 19, 2026)**
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | Passed under strict TypeScript. |
+| `npm run test` | 138 tests in 9 files passed (93 before this iteration, one of which was rewritten for the larger board). The 45 new tests in `src/tests/traits.test.ts` cover: each property's rules; springs bouncing the player (plain, boosted, held down) and bodies and props in three different parts of the block; Overshot and Return to Sender; magnets sticking to metal and not brick, chaining, letting go, and being launched by a spring onto a high wall; the crane's longer reach for magnets; charged bodies running the lift (carrying the player up and back down) and then the fan with the same body, plus a socket in a separate test level; the power line charging bodies; the loft reached three ways (lift, spring on the pile, magnet on the bracket); Full of Hot Air, parachuting off the loft, the fan lifting balloons, Weather Balloon, the flattened carpet and the soft-fall column; gliding; tram and vending flattening, crane magnetizing and compactor clearing; floating in the canal; carting order; Bas fetching strays and automatic sky rescue; random play with every body type staying out of walls; save round-trips, version 1 loading and unknown properties; and the onboarding chain by input alone (make a spring, carry it outside, bounce onto Rook's balcony). |
+| `npm run build` | Static build: JS 110.31 kB gzip, CSS 3.59 kB gzip. |
+| Dev server, 1211 × 908 | Seeded every body type next to spawn and in the yard; checked silhouettes side by side at 6×. A charged body on the pile pad turned the lift light green and lifted the player; the fan lifted an inflated body into the sky. From a fresh save, E at the service station gave Wound Too Tight with the New property card and the android's first line; the Death Board showed the shelf with silhouettes. |
+| Production preview, 1211 × 908 | Loaded with no console errors and no failed requests. A version 2 save with all five properties rendered correctly. Played the production bundle with keyboard events: walked to a spring body (grab corners shown), grabbed it (touch button switched to Throw), set it down, jumped on it, then walked out of the east door and plugged in at the power strip: Overclocked, with *Body left behind: Charged* and a glowing body. |
+| Production preview, emulated phone 375 × 812 | Top bar fits with the Bodies stat; the touch controls are unchanged; the board's shelf uses two columns. |
+
+**How the browser checks were run.** The Browser pane was hidden for the session, which freezes `requestAnimationFrame`. In the dev server the simulation was advanced through `window.__beloved` and the simulation module. In the production preview, the built page was loaded into a same-origin iframe whose `requestAnimationFrame` was replaced with a 16 ms timer and whose `document.hasFocus` returned true, and keyboard events were dispatched into it. Nothing in the shipped code was changed for this.
+
+**v0.2**
 
 These results are for the original v0.2 slice, before the later visual refresh and mobile controls.
 
@@ -29,6 +45,19 @@ These results are for the original v0.2 slice, before the later visual refresh a
 | Production preview, emulated touch phone 375 × 812 | The desktop-only screen appeared. No horizontal overflow. |
 
 ## Known limits
+
+**v0.3**
+
+- **Not playtested by a person.** Every new route, death and property was verified by automated scenarios and scripted browser input only. Spring heights, glide distance, fan speeds and the loft's difficulty are first drafts.
+- **No full natural run in a browser.** The complete journey (spring → charged body carried to the yard → lift → tyre pump → fan → Weather Balloon) was never played end to end in real time; each link is covered by its own test.
+- **Rider carrying is simple.** Lifts and rising bodies carry what stands on them, but a lift is a one-way top: it passes through anything under it rather than pushing it.
+- **Magnets** only stick when they are in the air beside metal; a magnetized body resting on the ground next to a wall stays loose. Saved stuck magnets are trusted rather than re-checked against the wall.
+- **Bas's fetch** is all-or-nothing for stranded bodies, and *stranded* is a height heuristic (more than 4.6 tiles above anything to stand on), so a magnet staircase you can still climb may count.
+- **The bodies shelf** draws its sprites in a small canvas per card; there is no animation there.
+- **Sounds** for springs, magnets, sockets and discoveries are synthesized and were not listened to, only checked to run without errors.
+- **Branch, not deployed.** The work is committed on `feature/every-death-leaves-a-tool` and has not been merged or pushed.
+
+**v0.2**
 
 - **Not playtested by a person.** All tunables, the twist threshold (12 unique deaths), and the joke and line writing are first drafts.
 - **Not played from scratch in a browser.** The full natural run to the twist (12 different deaths) was only covered by automated tests. The browser check started from a seeded save.

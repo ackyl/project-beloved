@@ -2,7 +2,7 @@
 
 ## Overview
 
-A 2D sandbox platformer about a cheerful android that read **"ONLY HUMANS DIE"** on a torn scrap of paper and is now very scientifically trying to become human. Its replicator keeps printing new copies. The old bodies stay where they fell. The neighbours have opinions.
+A 2D sandbox platformer about a cheerful android that read **"ONLY HUMANS DIE"** on a torn scrap of paper and is now very scientifically trying to become human. Its replicator keeps printing new copies. The old bodies stay where they fell, and some of them come out different: springy, flat, charged, magnetized or inflated. Every body it leaves behind becomes a new tool. The neighbours have opinions.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Open the local URL printed by Vite.
 
 ## How to play
 
-The v0.2 slice is playable end to end. Search one city block for 20 authored deaths, use old bodies to reach new setups, and check the Death Board for hints from Rook. Four neighbours react as the story develops.
+The v0.3 slice is playable end to end. Search one city block for 25 authored deaths. Some deaths leave a body with a physical property, and every body with that property behaves the same way anywhere: spring-loaded bodies bounce things, flattened bodies bridge and glide, charged bodies run machines from energy sockets, magnetized bodies stick to scrap metal, and inflated bodies float and ride updrafts. Carry, throw, stack and combine them to reach new places, and check the Death Board for hints from Rook and the properties you have found. Four neighbours react as the story develops.
 
 The two-page intro opens once per browser and can be reopened from Pause. Audio starts muted. Progress saves in the browser. **Start over…** in the pause menu erases it after confirmation.
 

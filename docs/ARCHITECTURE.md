@@ -15,7 +15,8 @@ src/
     App.tsx            top bar, input, events, save, dialogs, speech bubbles
     GameCanvas.tsx     fixed-step loop and canvas sizing
     DeathCard.tsx      the card after each death
-    DeathBoard.tsx     the board overlay (Tab)
+    DeathBoard.tsx     the board overlay (Tab), with the Useful bodies shelf
+    BodySprite.tsx     a transformed body drawn with the world's pixel art
     HowToPlay.tsx       first-visit and pause-menu guide
     TouchControls.tsx  On-screen D-pad and action buttons
     Icon.tsx
@@ -26,7 +27,9 @@ src/
     input.ts           most-recent-direction axis
     physics.ts         box-versus-tile collision, one-way surfaces
     player.ts          walking, jumping, ladders, fall tracking
-    props.ts           grab, throw, placement, body physics, bonks
+    props.ts           grab target, grab, throw, placement, body physics, riders, bonks
+    traits.ts          body property rules: sizing, transforms, springs, magnets, water, strays
+    devices.ts         energy sockets, Bas's lift, the yard fan's updraft
     death.ts           kill, corpses, the cap, respawn, watchers
     machines.ts        tram, compactor, crane, vending machine, zones, bonks, falls
     stunts.ts          zip line, planter, pigeons, solar, drip, power line, boredom, kindness
@@ -34,7 +37,8 @@ src/
     twist.ts           feedstock, the dark, the paper, the party
     save.ts            versioned local save with validation
     sound.ts           optional Web Audio cues
-    data/deaths.ts     the Death Board registry
+    data/deaths.ts     the Death Board registry, including the property each death leaves
+    data/traits.ts     the five body properties and their physical parameters
     data/neighbours.ts state-keyed lines and reactions
     level/level.ts     tile legend, Level type, parser and builder
     level/block.ts     the authored block: tiles, props, decor, zones, machines, neighbours
@@ -54,7 +58,14 @@ src/
 
 - **Game state:** the player (position, velocity, facing, grounded, held entity), props, corpses, hazard states, unlocked deaths and repeat counts, the attempt count, neighbour memory flags, twist state and the tick clock.
 - **Commands:** `move` (direction pressed or released, with a key source), `jump` (pressed or released), `grab`, `interact` and `clear`. While dead, jump, grab or interact skips ahead to the replicator. The simulation rejects any command that is invalid in the current state.
-- **Events:** `death`, `respawn`, `carted`, `bonk`, `speech`, `twist`, `openBoard`, and sound cues (`jump`, `land`, `grab`, `throw`, `tramBell`, `compactorWarn`, `compactorSlam`, `thud`, `interact`). React and audio subscribe to events and never read per-frame state.
+- **Events:** `death`, `respawn`, `carted`, `bonk`, `speech`, `twist`, `openBoard`, `trait` (a body gained a property; `first` when never seen before), `power` (a device switched), `fetched`, and sound cues (`jump`, `land`, `grab`, `throw`, `boing`, `stick`, `tramBell`, `compactorWarn`, `compactorSlam`, `thud`, `interact`). React and audio subscribe to events and never read per-frame state.
+
+**Body properties**
+
+- A corpse has an optional `trait`. `data/traits.ts` holds the physical parameters (box, gravity, max fall, bounces, magnetic, powers, glides, air lift, parachute). `traits.ts` and `devices.ts` implement the rules once, for every body; machines and devices query capabilities (`bounces`, `powers`, `traitOf(b).magnetic`) rather than identities.
+- Devices are data (`level.devices`: a socket rect plus lift or fan parameters). The tick runs `updateDevices` first so lifts carry riders and updrafts are current before anything moves, and `chargeBodies` and `updateStranded` last.
+- `moveY` reports which top a box landed on, which is how springs know what hit them. Rising bodies and lifts move their riders (`carryRiders`), recursively up a stack.
+- Short-lived visual effects (`g.fx`) live in state for determinism but are not saved. One-off remarks are remembered in `g.seen`.
 - **Loop:** `requestAnimationFrame` is the clock. The simulation advances in fixed 60 Hz steps and clamps long frames. The loop pauses for menus, a hidden tab and a blurred window.
 - **Determinism:** the same starting state and the same command sequence must produce the same result. Tests drive full journeys with scripted input rather than injecting state.
 
@@ -63,12 +74,12 @@ src/
 - Hand-rolled axis-aligned boxes against a tile grid: horizontal movement resolves first, then vertical.
 - Bodies never rotate. Corpse poses are sprite variants with their own box sizes.
 - Props and bodies are solid from above only. Stacking is stable because loose bodies resolve in order from the bottom up each tick and snap onto the surface below.
-- Speeds are capped so nothing travels more than 0.37 tiles per tick. One leading-edge check per axis therefore can't skip a tile.
+- Speeds are capped so nothing travels more than 0.52 tiles per tick (spring launches need 31 tiles/s upward). One leading-edge check per axis therefore can't skip a one-tile wall.
 - If stacking proves unworkable, measure first before adding a library.
 
 **Saved state**
 
-- One versioned local save payload (`project-beloved/save/v1`) holding the attempt count, the board with repeat counts, every body and prop, talk counts, crumbs, twist state and the rebuilt flag.
+- One versioned local save payload under the key `project-beloved/save/v1`, now at version 2: the attempt count, the board with repeat counts, every body and prop with its property and stuck flag, discovered properties, remembered remarks (capped at 64), talk counts, crumbs, twist state and the rebuilt flag. Version 1 payloads still load.
 - Validate it on load and fall back to a fresh game on any mismatch. Wrap every storage access in try/catch.
 
 ## Presentation and input
@@ -78,6 +89,7 @@ Keyboard and touch feed the same movement and action commands. The right D-pad s
 - Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), audio muted by default, and Esc to pause from anywhere.
 - Death cards are announced through a polite live region.
 - Device-pixel-ratio-aware canvas sizing. The world redraws every frame while the DOM updates only on events.
+- Development builds expose the live game as `window.__beloved` for console inspection. Production builds do not.
 
 ## Verification
 

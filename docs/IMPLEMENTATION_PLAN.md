@@ -34,6 +34,11 @@ The feedstock and twist sequence, the permanent mismatched parts, the Died Laugh
 **Tests:** the twist fires once at the threshold; a save round-trip matches the live state; a corrupt or old save falls back cleanly; storage that throws doesn't break play.
 **Verification:** a full playthrough to the twist at 1365 × 820 and 1920 × 1080, and a check of the desktop gate at 390 × 844. Update `DEVELOPMENT_STATUS.md` with measured results.
 
+**Chunk 5: Every death leaves a tool ✅**
+
+Evolve dying into making tools. A data-driven property system for corpses (spring-loaded, flattened, charged, magnetized, inflated) with universal rules; machines that apply properties to any body; energy sockets driving Bas's freight lift and the yard fan; small map additions (Bas's loft, the crow's nest, the rusted fire escape, scrap-metal surfaces); five new deaths built on the properties; the Useful bodies shelf; feedback, neighbour lines, save version 2 and recovery for stranded bodies.
+**Tests:** each property works in more than one place; at least three places have several solutions; combinations (spring launching a magnet, balloon in an updraft, carpet riding the fan) emerge from the rules; saves round-trip and old saves load; random play never pushes a body into a wall.
+
 ## Acceptance checks
 
 - Close each implementation chunk with passing typecheck, test, and build commands and fix critical defects before advancing.
@@ -45,4 +50,6 @@ The feedstock and twist sequence, the permanent mismatched parts, the Died Laugh
 
 ## Next steps
 
-The v0.2 slice and subsequent touch controls and first-visit guide are implemented. Use playtesting to assess movement, discovery, the Death Board hints, and the twist before expanding the block.
+v0.3 is implemented on a branch. Playtest it with people first: whether the first spring is found and used without help, whether players carry a charged body to the yard on their own, how long the loft takes, and whether combinations happen that nobody wrote down. Tune from that before adding properties or places.
+
+**Deferred ideas:** a horizontal fan; gates or doors on sockets; magnetized bodies pulling metal props; a charged body that stops working in water; properties on props such as bouncy tyres; animated shelf sprites.

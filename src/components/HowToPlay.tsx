@@ -22,8 +22,8 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
       {showControls ? (
         <div className="guide-content" key="controls" role="region" aria-label="Controls" tabIndex={0}>
           <p>
-            Discover 20 ways to die around the block. Stack your old bodies to reach new places,
-            and ask Rook if you need a hint.
+            Discover 25 ways to die around the block. Some deaths leave a body that can do something.
+            Stack, throw and use your old bodies to reach new places, and ask Rook if you need a hint.
           </p>
           <dl className="guide-controls">
             <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Walk</dd></div>
