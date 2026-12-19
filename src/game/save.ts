@@ -1,13 +1,19 @@
 import { CORPSE_SIZES, PROP_SIZES } from "./balance";
 import { DEATHS, type CorpsePose, type CorpseTint, type DeathId } from "./data/deaths";
+import { isTrait, type TraitId } from "./data/traits";
 import type { NeighbourId } from "./level/level";
 import { isFree } from "./physics";
 import { createGame, type Body, type Game } from "./state";
+import { bodySize, freeSpot } from "./traits";
 
 // One versioned, fully local save. Anything that doesn't validate is dropped,
-// and a payload that doesn't validate at all gives a fresh game.
+// and a payload that doesn't validate at all gives a fresh game. Version 2
+// adds body properties; version 1 saves still load, with plain bodies.
 export const SAVE_KEY = "project-beloved/save/v1";
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+const READABLE = new Set([1, 2]);
+/** Keep the saved list of one-off moments from growing without bound. */
+const MAX_SEEN = 64;
 
 type SavedBody = {
   kind: Body["kind"];
@@ -16,6 +22,8 @@ type SavedBody = {
   pose?: CorpsePose;
   tint?: CorpseTint;
   attempt?: number;
+  trait?: TraitId;
+  anchored?: boolean;
 };
 
 export type SaveData = {
@@ -29,6 +37,8 @@ export type SaveData = {
   rebuilt: boolean;
   crumbs: boolean;
   bodies: SavedBody[];
+  traits?: Partial<Record<TraitId, { first: number }>>;
+  seen?: string[];
 };
 
 export function serialize(g: Game): SaveData {
@@ -43,14 +53,17 @@ export function serialize(g: Game): SaveData {
     twistAttempt: g.twist === 1.5 ? g.attempts - 1 : g.twistAttempt,
     rebuilt: g.rebuilt,
     crumbs: g.player.crumbs,
-    bodies: g.bodies
-      .filter((b) => !b.lifted)
-      .map((b) => ({
-        kind: b.kind,
-        x: round(b.x),
-        y: round(b.y),
-        ...(b.kind === "corpse" ? { pose: b.pose, tint: b.tint, attempt: b.attempt } : {}),
-      })),
+    // Something on the crane's magnet is saved where it hangs, so it isn't lost.
+    bodies: g.bodies.map((b) => ({
+      kind: b.kind,
+      x: round(b.x),
+      y: round(b.y),
+      ...(b.kind === "corpse" ? { pose: b.pose, tint: b.tint, attempt: b.attempt } : {}),
+      ...(b.trait ? { trait: b.trait } : {}),
+      ...(b.anchored ? { anchored: true } : {}),
+    })),
+    traits: g.traits,
+    seen: g.seen.slice(-MAX_SEEN),
   };
 }
 
@@ -66,7 +79,7 @@ const IDS = new Set(DEATHS.map((d) => d.id));
 export function restore(data: unknown, base: () => Game = createGame): Game | null {
   if (!data || typeof data !== "object") return null;
   const d = data as Partial<SaveData>;
-  if (d.v !== SAVE_VERSION || !isInt(d.attempts) || !isInt(d.carted)) return null;
+  if (!READABLE.has(d.v as number) || !isInt(d.attempts) || !isInt(d.carted)) return null;
   if (!d.board || typeof d.board !== "object" || !Array.isArray(d.bodies)) return null;
   const g = base();
   g.attempts = d.attempts;
@@ -81,22 +94,34 @@ export function restore(data: unknown, base: () => Game = createGame): Game | nu
   if (isInt(d.twistAttempt)) g.twistAttempt = d.twistAttempt;
   g.rebuilt = d.rebuilt === true;
   g.player.crumbs = d.crumbs === true;
+  if (d.traits && typeof d.traits === "object")
+    for (const [id, entry] of Object.entries(d.traits))
+      if (isTrait(id) && entry && isInt(entry.first)) g.traits[id] = { first: entry.first };
+  if (Array.isArray(d.seen)) g.seen = d.seen.filter((k): k is string => typeof k === "string" && k.length < 40).slice(-MAX_SEEN);
   g.bodies = [];
   for (const b of d.bodies) {
     if (!b || !KINDS.has(b.kind) || !isNum(b.x) || !isNum(b.y)) continue;
-    let size: { w: number; h: number };
     const body: Body = { id: g.bodies.length, kind: b.kind, x: b.x, y: b.y, w: 0, h: 0, vx: 0, vy: 0, grounded: false, held: false, bonked: true };
     if (b.kind === "corpse") {
       if (!POSES.has(b.pose as string)) continue;
-      size = CORPSE_SIZES[b.pose as CorpsePose];
-      body.pose = b.pose;
+      body.pose = b.pose as CorpsePose;
       body.tint = TINTS.has(b.tint as string) ? b.tint : "none";
       body.attempt = isInt(b.attempt) ? b.attempt : 0;
-    } else size = PROP_SIZES[b.kind as keyof typeof PROP_SIZES];
+      if (isTrait(b.trait) && body.pose !== "cube") body.trait = b.trait;
+      if (body.trait === "magnet" && b.anchored === true) body.anchored = true;
+    }
+    const size = bodySize(body);
     body.w = size.w;
     body.h = size.h;
     if (b.x < -1 || b.x > g.level.w + 1 || b.y < -2 || b.y > g.level.h) continue;
-    if (!isFree(g.level, body)) continue;
+    if (!isFree(g.level, body)) {
+      // A body whose size changed (or a hand-edited save) is nudged to the nearest free spot.
+      // Only small overlaps are repaired; anything buried in a wall is dropped.
+      const spot = freeSpot(g, body.w, body.h, body.x + body.w / 2, body.y + body.h);
+      if (!spot || Math.abs(spot.x - body.x) > 0.6 || body.y - spot.y > 1.2) continue;
+      Object.assign(body, spot);
+      body.anchored = false;
+    }
     g.bodies.push(body);
   }
   g.nextId = g.bodies.length;

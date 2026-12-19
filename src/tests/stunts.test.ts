@@ -23,7 +23,8 @@ describe("interactions", () => {
   it("shows a prompt for the nearest thing", () => {
     expect(prompt(at(47.3, STREET))).toBe("Plug yourself in");
     expect(prompt(at(57.6, STREET))).toBe("Talk to Auntie Pell");
-    expect(prompt(at(30, STREET))).toBeNull();
+    expect(prompt(at(30, STREET))).toBe("Tighten your knee springs");
+    expect(prompt(at(27, STREET))).toBeNull();
   });
 
   it("plugging into the power strip is Overclocked", () => {

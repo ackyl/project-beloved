@@ -2,7 +2,7 @@
 //
 //   .  open air (sky)            w  interior wall (open, drawn as wallpaper)
 //   #  street or ground (solid)  B  building brick (solid)
-//   M  scrap metal (solid)
+//   M  scrap metal (solid, and magnetized bodies stick to it)
 //   =  one-way platform on air   _  one-way platform on an interior wall
 //   H  ladder on air             L  ladder on an interior wall
 //
@@ -36,7 +36,12 @@ export type DecorKind =
   | "planterBox"
   | "drip"
   | "mirrors"
-  | "compactorButton";
+  | "compactorButton"
+  | "inflator"
+  | "loft"
+  | "crowsNest"
+  | "craneLever"
+  | "brokenLadder";
 export type Decor = { kind: DecorKind; x: number; y: number; x2?: number; y2?: number };
 export type Rect = { x: number; y: number; w: number; h: number };
 export type ZoneKind =
@@ -55,7 +60,10 @@ export type InteractKind =
   | "zipline"
   | "compactorButton"
   | "deathBoard"
-  | "neighbour";
+  | "neighbour"
+  | "serviceStation"
+  | "inflator"
+  | "craneLever";
 export type Interactable = { kind: InteractKind; x: number; y: number; id?: string };
 export type NeighbourId = "pell" | "rook" | "bas" | "juniper";
 export type NeighbourSpot = { id: NeighbourId; x: number; y: number };
@@ -71,6 +79,29 @@ export type Machines = {
   /** Vending machine footprint (feet centre). */
   vending?: { x: number; y: number };
 };
+/**
+ * Machines that run on energy sockets. Any body that powers things (see
+ * data/traits.ts), resting on the socket pad, switches the device on.
+ */
+export type Device =
+  | {
+      id: string;
+      kind: "lift";
+      socket: Rect;
+      /** Platform footprint. Its top travels between bottom and top. */
+      x: number;
+      w: number;
+      bottom: number;
+      top: number;
+    }
+  | {
+      id: string;
+      kind: "fan";
+      socket: Rect;
+      /** The updraft while it runs. */
+      air: Rect;
+    };
+
 export interface Level {
   name: string;
   w: number;
@@ -87,6 +118,7 @@ export interface Level {
   interactables: Interactable[];
   neighbours: NeighbourSpot[];
   machines: Machines;
+  devices: Device[];
 }
 
 const SOLID = new Set(["#", "B", "M"]);
@@ -106,6 +138,7 @@ export const isLadder = (l: Level, x: number, y: number) =>
   LADDER.has(tileAt(l, x, y));
 export const isPlatform = (l: Level, x: number, y: number) =>
   PLATFORM.has(tileAt(l, x, y));
+export const isMagnetic = (l: Level, x: number, y: number) => tileAt(l, x, y) === "M";
 export const isLadderTop = (l: Level, x: number, y: number) =>
   isLadder(l, x, y) && !isLadder(l, x, y - 1);
 
@@ -133,6 +166,7 @@ export function parseLevel(
     interactables: [],
     neighbours: [],
     machines: {},
+    devices: [],
   };
 }
 

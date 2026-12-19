@@ -56,6 +56,8 @@ export type Surfaces = {
   ignoreLadderTops?: boolean;
   /** Other boxes whose tops can be stood on. */
   tops?: Box[];
+  /** Set by moveY: the box landed on, or null for a tile or no landing. */
+  landed?: Box | null;
 };
 
 /**
@@ -63,6 +65,7 @@ export type Surfaces = {
  * "ceiling" when it hit its head, or null.
  */
 export function moveY(level: Level, b: Box, dy: number, s: Surfaces = {}) {
+  s.landed = null;
   if (!dy) return null;
   const prevBottom = bottom(b),
     ny = b.y + dy;
@@ -78,7 +81,8 @@ export function moveY(level: Level, b: Box, dy: number, s: Surfaces = {}) {
     return null;
   }
   const newBottom = ny + b.h;
-  let surface = Infinity;
+  let surface = Infinity,
+    landed: Box | null = null;
   const row = Math.floor(newBottom - EPS);
   for (let x = c0; x <= c1; x++) {
     if (isSolid(level, x, row)) surface = Math.min(surface, row);
@@ -95,11 +99,15 @@ export function moveY(level: Level, b: Box, dy: number, s: Surfaces = {}) {
       b.x < o.x + o.w &&
       b.x + b.w > o.x &&
       prevBottom <= o.y + EPS &&
-      newBottom >= o.y
-    )
-      surface = Math.min(surface, o.y);
+      newBottom >= o.y &&
+      o.y < surface
+    ) {
+      surface = o.y;
+      landed = o;
+    }
   if (surface !== Infinity) {
     b.y = surface - b.h;
+    s.landed = landed;
     return "floor";
   }
   b.y = ny;

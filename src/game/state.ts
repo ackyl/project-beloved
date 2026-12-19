@@ -3,6 +3,7 @@ import { buildBlock } from "./level/block";
 import type { Level, NeighbourId, PropKind } from "./level/level";
 import type { Box } from "./physics";
 import type { Cause, CorpsePose, CorpseTint, DeathId } from "./data/deaths";
+import type { TraitId } from "./data/traits";
 
 export type Direction = "left" | "right" | "up" | "down";
 
@@ -21,6 +22,18 @@ export type Body = Box & {
   attempt?: number;
   /** Carried by the crane magnet. */
   lifted?: boolean;
+  /** Corpses only: the physical property this body was left with. */
+  trait?: TraitId;
+  /** A magnetized body stuck to metal: no gravity until grabbed. */
+  anchored?: boolean;
+  /** Thrown up by a spring and not landed on anything else since. */
+  launched?: boolean;
+  /** Ticks left on a spring's squash, for drawing. */
+  squash?: number;
+  /** Tick it last landed, for the settle squash and dust. */
+  landed?: number;
+  /** Ticks spent stuck at the top of the sky. */
+  stranded?: number;
 };
 
 export type Player = Box & {
@@ -38,7 +51,7 @@ export type Player = Box & {
   peak: number;
   lifted: "crane" | null;
   /** Recent bonks: tick and what landed. */
-  bonks: { tick: number; kind: "corpse" | "prop"; speed: number }[];
+  bonks: { tick: number; kind: "corpse" | "prop"; speed: number; launched: boolean }[];
   idleTicks: number;
   /** Ticks spent in the mirrors' focus and under the drip. */
   heat: number;
@@ -48,6 +61,8 @@ export type Player = Box & {
   pigeons: number;
   planted: number;
   zip: number;
+  /** Thrown up by a spring and not landed anywhere else since. */
+  launched: boolean;
 };
 
 export type Phase = "alive" | "dead" | "printing" | "twist";
@@ -62,6 +77,9 @@ export type LastDeath = {
   corpse: number | null;
   x: number;
   y: number;
+  /** The property the new body was left with, and whether nobody had seen it before. */
+  trait: TraitId | null;
+  traitNew: boolean;
 };
 
 export type GameEvent =
@@ -80,7 +98,20 @@ export type GameEvent =
   | { type: "interact"; label: string }
   | { type: "openBoard" }
   | { type: "speech"; who: NeighbourId | "you"; text: string }
-  | { type: "twist"; step: number };
+  | { type: "twist"; step: number }
+  /** A spring threw something up. */
+  | { type: "boing"; id: number }
+  /** A magnetized body snapped onto metal. */
+  | { type: "stick"; id: number }
+  /** A device just gained or lost power. */
+  | { type: "power"; device: string; on: boolean }
+  /** A body changed property. `first` is set the first time this property is ever seen. */
+  | { type: "trait"; id: number; trait: TraitId; first: boolean; source: string }
+  /** Bas brought stray bodies back to the yard. */
+  | { type: "fetched"; count: number };
+
+/** Short-lived visual effects. Not saved. */
+export type Fx = { kind: "dust" | "boing" | "spark" | "clank" | "pop" | "splash"; x: number; y: number; tick: number };
 
 export const corpseSize = (pose: CorpsePose) => CORPSE_SIZES[pose];
 
@@ -109,6 +140,7 @@ export function newPlayer(level: Level): Player {
     pigeons: 0,
     planted: 0,
     zip: 0,
+    launched: false,
   };
 }
 
@@ -185,6 +217,17 @@ export function createGame(level: Level = buildBlock()) {
       : null,
     /** Pell's bowls, on their way to whoever brought her a crate. */
     kindness: 0,
+    /** Body properties discovered so far, and the attempt that first left one behind. */
+    traits: {} as Partial<Record<TraitId, { first: number }>>,
+    /** One-off moments the neighbours and the android have already remarked on. */
+    seen: [] as string[],
+    /** Devices that run on energy sockets: power state and, for lifts, the platform's top. */
+    devices: Object.fromEntries(
+      level.devices.map((d) => [d.id, { powered: false, y: d.kind === "lift" ? d.bottom : 0, ticks: 0 }]),
+    ) as Record<string, { powered: boolean; y: number; ticks: number }>,
+    fx: [] as Fx[],
+    /** Tick Bas last offered to fetch stray bodies; talking again soon after accepts. */
+    fetchOffer: -9999,
     compactor: m.compactor
       ? {
           plate: m.compactor.top,
@@ -195,6 +238,18 @@ export function createGame(level: Level = buildBlock()) {
   };
 }
 export type Game = ReturnType<typeof createGame>;
+
+export function fx(g: Game, kind: Fx["kind"], x: number, y: number) {
+  g.fx.push({ kind, x, y, tick: g.ticks });
+  if (g.fx.length > 48) g.fx.shift();
+}
+
+/** Remembers a one-off moment. Returns true the first time only. */
+export function firstTime(g: Game, key: string) {
+  if (g.seen.includes(key)) return false;
+  g.seen.push(key);
+  return true;
+}
 
 export function emit(g: Game, e: GameEvent) {
   g.events.push(e);

@@ -7,7 +7,8 @@ import { Grid, type Level } from "./level";
 //   x 22–45   The Building: ground-floor flat, floor 2, roof with tank and antenna
 //   x 46–75   East street: fire escape, power strip, power line, dumpster,
 //             noodle cart, vending machine, shack
-//   x 76–111  Scrapyard: fence, scrap piles, compactor, mirrors, crane
+//   x 76–111  Scrapyard: fence, scrap piles, Bas's loft and freight lift,
+//             compactor, mirrors, crane, the yard fan and the crow's nest
 export const STREET = 30;
 
 export function buildBlock(): Level {
@@ -32,7 +33,7 @@ export function buildBlock(): Level {
 
   // Fire escape.
   g.rect(46, 24, 3, 1, "=") // balcony off floor 2
-    .rect(49, 24, 1, 6, "H") // balcony to street
+    .rect(49, 24, 1, 1, "H") // balcony to street: the lower flight has rusted off
     .rect(46, 18, 2, 1, "=") // landing at roof level
     .rect(48, 18, 1, 6, "H"); // balcony to landing
 
@@ -44,17 +45,22 @@ export function buildBlock(): Level {
   // East street and the shack.
   g.rect(58, 27, 4, 1, "=") // vending machine awning
     .rect(60, 24, 3, 1, "=") // shack steps
-    .rect(63, 22, 10, 8, "B");
+    .rect(63, 22, 10, 8, "B")
+    .rect(63, 22, 1, 8, "M"); // the shack's tin west wall
 
   // Scrapyard.
   g.rect(76, 28, 1, 2, "M") // fence
     .rect(80, 27, 6, 3, "M") // scrap pile
     .rect(82, 24, 3, 3, "M")
+    .rect(79, 19, 7, 1, "=") // Bas's loft, west of the lift shaft
+    .rect(88, 19, 2, 1, "=") // and east of it
+    .rect(79, 20, 1, 7, "M") // the loft's hanging scrap bracket
     .rect(88, STREET, 5, 2, ".") // compactor pit
     .rect(95, 27, 7, 3, "M") // second pile, under the mirrors' focus
     .rect(97, 25, 3, 2, "M")
     .rect(96, 16, 12, 1, "=") // crane gantry
     .rect(108, 16, 1, 14, "H") // crane ladder
+    .rect(100, 9, 7, 1, "=") // the crow's nest above the gantry
     .rect(111, 20, 1, 10, "M"); // yard wall
 
   const zipline = { x1: 22.6, y1: 16.1, x2: 8.6, y2: 27.1 };
@@ -70,7 +76,7 @@ export function buildBlock(): Level {
       { kind: "pot", x: 33, y: 18 },
       { kind: "crate", x: 11, y: 27 },
       { kind: "crate", x: 50.4, y: STREET },
-      { kind: "tire", x: 83.5, y: 24 },
+      { kind: "tire", x: 81, y: 27 },
       { kind: "crate", x: 98.5, y: 25 },
       { kind: "tire", x: 104, y: STREET },
     ],
@@ -106,6 +112,11 @@ export function buildBlock(): Level {
       { kind: "compactorButton", x: 94.2, y: STREET },
       { kind: "mirrors", x: 98.5, y: 24.4 },
       { kind: "crane", x: 108.5, y: STREET, x2: 104, y2: 16 },
+      { kind: "brokenLadder", x: 49.5, y: 25 },
+      { kind: "loft", x: 79, y: 19, x2: 90 },
+      { kind: "inflator", x: 81.2, y: 19 },
+      { kind: "crowsNest", x: 100, y: 9, x2: 107 },
+      { kind: "craneLever", x: 105.6, y: 9 },
     ],
     zones: [
       { kind: "canal", x: 15, y: STREET + 0.35, w: 4, h: 1.65 },
@@ -123,6 +134,9 @@ export function buildBlock(): Level {
       { kind: "planter", x: 34.6, y: 18 },
       { kind: "compactorButton", x: 94.2, y: STREET },
       { kind: "deathBoard", x: 34.5, y: STREET },
+      { kind: "serviceStation", x: 30.5, y: STREET },
+      { kind: "inflator", x: 81.2, y: 19 },
+      { kind: "craneLever", x: 105.6, y: 9 },
     ],
     neighbours: [
       { id: "juniper", x: 37.3, y: 18 },
@@ -137,5 +151,11 @@ export function buildBlock(): Level {
       zipline,
       vending: { x: 60.2, y: STREET },
     },
+    devices: [
+      // Bas's freight lift: street to the loft. Its socket pad is on top of the scrap pile.
+      { id: "lift", kind: "lift", socket: { x: 82.3, y: 23.8, w: 1.4, h: 0.3 }, x: 86.1, w: 1.8, bottom: STREET, top: 19 },
+      // The yard fan blows straight up past the gantry and the crow's nest, into the sky.
+      { id: "fan", kind: "fan", socket: { x: 104.7, y: 29.8, w: 1.2, h: 0.3 }, air: { x: 102.15, y: -3, w: 1.5, h: 33 } },
+    ],
   };
 }

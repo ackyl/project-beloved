@@ -1,4 +1,10 @@
 import {
+  FAN_ACCEL,
+  FAN_PLAYER_LIFT,
+  FAN_SOFT_FALL,
+  PARACHUTE_FALL,
+  SPRING_BOOST,
+  SPRING_BOUNCE,
   AIR_ACCEL,
   CLIMB_SPEED,
   COYOTE_TICKS,
@@ -14,10 +20,12 @@ import {
   WALK_SPEED,
 } from "./balance";
 import { isLadder, isPlatform } from "./level/level";
-import { bottom, centerX, clampVelocity, isFree, moveX, moveY } from "./physics";
+import { bottom, centerX, clampVelocity, isFree, moveX, moveY, type Surfaces } from "./physics";
 import { axis } from "./input";
-import { tops } from "./props";
-import { emit, type Game } from "./state";
+import { heldBody, tops } from "./props";
+import { emit, firstTime, type Game } from "./state";
+import { inUpdraft } from "./devices";
+import { boing, bounces, isBody, traitOf } from "./traits";
 
 const approach = (v: number, target: number, rate: number) =>
   v < target ? Math.min(target, v + rate) : Math.max(target, v - rate);
@@ -85,6 +93,7 @@ export function updatePlayer(g: Game): number | null {
 
   if (p.climbing) {
     input.upBuffer = 0;
+    p.launched = false;
     const col = ladder;
     p.x = col + 0.5 - p.w / 2;
     p.vx = 0;
@@ -116,29 +125,56 @@ export function updatePlayer(g: Game): number | null {
     }
     p.vy += GRAVITY * STEP;
   }
+  // Holding an inflated body overhead: a parachute. In a running fan's
+  // updraft it lifts you, and without one the updraft still softens a fall.
+  const parachute = !!(heldBody(g) && traitOf(heldBody(g)!)?.parachute);
+  const updraft = !p.climbing && inUpdraft(g, p);
+  if (updraft && parachute) {
+    p.vy = approach(p.vy - GRAVITY * STEP, -FAN_PLAYER_LIFT, FAN_ACCEL * STEP);
+    p.grounded = false;
+  } else if (updraft) p.vy = Math.min(p.vy, FAN_SOFT_FALL);
+  else if (parachute) p.vy = Math.min(p.vy, PARACHUTE_FALL);
   if (input.upBuffer > 0) input.upBuffer--;
   clampVelocity(p);
 
   if (moveX(level, p, p.vx * STEP)) p.vx = 0;
-  const wasGrounded = p.grounded;
-  const hit = moveY(level, p, p.vy * STEP, {
+  const wasGrounded = p.grounded,
+    incoming = p.vy;
+  const surfaces: Surfaces = {
     ignorePlatforms: p.dropTicks > 0,
     ignoreLadderTops: p.climbing || p.dropTicks > 0,
     tops: tops(g),
-  });
+  };
+  const hit = moveY(level, p, p.vy * STEP, surfaces);
   p.grounded = hit === "floor";
   if (hit) p.vy = 0;
   let fall: number | null = null;
-  if (hit === "floor") {
+  // Landing on a spring-loaded body throws you up. Hold jump or up to go
+  // higher, or hold down to stand on it. A spring always breaks your fall.
+  const spring = hit === "floor" && isBody(surfaces.landed) && bounces(surfaces.landed) ? surfaces.landed : null;
+  if (spring && incoming > 1 && vertical <= 0) {
+    const boost = input.jumpHeld || vertical < 0;
+    p.vy = -(boost ? SPRING_BOOST : SPRING_BOUNCE);
+    p.grounded = false;
+    p.jumpCut = true;
+    p.launched = true;
+    p.climbing = false;
+    p.peak = bottom(p);
+    p.coyote = 0;
+    input.jumpBuffer = 0;
+    input.upBuffer = 0;
+    boing(g, spring);
+    if (firstTime(g, "bounce")) emit(g, { type: "speech", who: "you", text: "Boing! Attempt " + (spring.attempt ?? 0) + " is still being helpful. Good job, me." });
+  } else if (hit === "floor") {
     p.climbing = false;
     p.jumpCut = true;
     if (!wasGrounded) {
-      fall = bottom(p) - p.peak;
+      fall = spring ? 0 : bottom(p) - p.peak;
       if (fall > 0.6) emit(g, { type: "land" });
     }
   }
   p.coyote = p.grounded ? COYOTE_TICKS : Math.max(0, p.coyote - 1);
-  if (p.grounded || p.climbing) p.peak = bottom(p);
+  if (p.grounded || p.climbing || updraft || parachute) p.peak = bottom(p);
   else p.peak = Math.min(p.peak, bottom(p));
 
   // Idle time, for being bored to death.

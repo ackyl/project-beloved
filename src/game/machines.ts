@@ -11,6 +11,7 @@ import {
   VENDING_DOWN_TICKS,
   VENDING_TIP_TICKS,
   CRANE_FALL,
+  CRANE_MAGNET_REACH,
   FALL_DEATH,
   GROUP_HUG_BONKS,
   PROP_SIZES,
@@ -25,7 +26,8 @@ import {
 import { kill } from "./death";
 import { bottom, centerX, overlaps, type Box } from "./physics";
 import { findSpot, heldBody, tramBox } from "./props";
-import { corpseSize, emit, type Game } from "./state";
+import { emit, firstTime, type Game } from "./state";
+import { bodySize, setTrait, traitOf } from "./traits";
 import type { ZoneKind } from "./level/level";
 
 const shrink = (b: Box, d = 0.05): Box => ({ x: b.x + d, y: b.y + d, w: b.w - 2 * d, h: b.h - 2 * d });
@@ -84,6 +86,9 @@ function sweep(g: Game, dir: 1 | -1) {
     kill(g, "tram", { fling: { vx: TRAM_FLING.vx * dir, vy: TRAM_FLING.vy } });
   for (const b of g.bodies)
     if (!b.held && !b.lifted && overlaps(deadly, b)) {
+      // The tram flattens any old body it meets. Thoroughly.
+      setTrait(g, b, "flat", "tram");
+      b.anchored = false;
       b.vx = TRAM_FLING.vx * dir;
       b.vy = TRAM_FLING.vy;
       b.grounded = false;
@@ -95,6 +100,15 @@ function sweep(g: Game, dir: 1 | -1) {
 export function compactorBox(g: Game): Box | null {
   const m = g.level.machines.compactor;
   return m ? { x: m.x, y: m.top, w: m.w, h: m.floor - m.top } : null;
+}
+
+/** Starts the crane now if it is waiting. */
+export function runCrane(g: Game) {
+  const c = g.crane;
+  if (!c || c.phase !== "idle") return false;
+  c.phase = "lowering";
+  c.timer = 0;
+  return true;
 }
 
 /** Starts a slam now if the compactor is idle. */
@@ -161,9 +175,13 @@ function crush(g: Game) {
   }
   for (const b of victims) {
     const cx = cubeAt(centerX(b));
-    const size = b.kind === "corpse" ? corpseSize("cube") : PROP_SIZES.cube;
-    if (b.kind === "corpse") b.pose = "cube";
-    else b.kind = "cube";
+    // A cube is a cube: whatever the body could do before is squashed out of it.
+    if (b.kind === "corpse") {
+      b.pose = "cube";
+      b.trait = undefined;
+      b.anchored = false;
+    } else b.kind = "cube";
+    const size = b.kind === "corpse" ? bodySize(b) : PROP_SIZES.cube;
     b.w = size.w;
     b.h = size.h;
     const spot = findSpot(g, size.w, size.h, cx, m.floor);
@@ -188,12 +206,15 @@ export function checkHazards(g: Game, fall: number | null) {
     return kill(g, "bonk", { bonks: recent.length, bonkKind: "corpse" });
   const last = recent.at(-1);
   if (last && last.tick === g.ticks && last.speed >= BONK_SPEED)
-    return kill(g, "bonk", { bonks: recent.length, bonkKind: last.kind });
+    return kill(g, "bonk", { bonks: recent.length, bonkKind: last.kind, bonkLaunched: last.launched });
   if (fall !== null) {
     const lethal = p.lifted === "crane" ? CRANE_FALL : FALL_DEATH;
     if (fall >= lethal) return kill(g, "fall", { fall });
     p.lifted = null;
+    p.launched = false;
   }
+  // Carried off the top of the sky.
+  if (bottom(p) < -0.5) return kill(g, "skyward", { at: { x: centerX(p), y: 0.6 } });
 }
 
 
@@ -216,6 +237,8 @@ export function updateVending(g: Game) {
     v.timer = 0;
     emit(g, { type: "thud" });
     const zone = vendingFallZone(g)!;
+    // Old bodies under it come out flat, just like the android would.
+    for (const b of g.bodies) if (!b.held && !b.lifted && overlaps(zone, b)) setTrait(g, b, "flat", "vending");
     if (g.phase === "alive" && overlaps(zone, g.player)) kill(g, "vending");
   } else if (v.phase === "down" && v.timer >= VENDING_DOWN_TICKS) {
     v.phase = "up";
@@ -245,12 +268,13 @@ export function updateCrane(g: Game) {
     case "lowering":
       c.y = Math.min(lowest, c.y + CRANE_SPEED);
       if (c.y >= lowest) {
-        // Grab: everything near the ground under the magnet.
+        // Grab: everything near the ground under the magnet. It reaches
+        // further for magnetized bodies.
         for (const b of g.bodies)
           if (
             !b.held &&
             !b.lifted &&
-            Math.abs(centerX(b) - c.x) <= 0.8 &&
+            Math.abs(centerX(b) - c.x) <= (traitOf(b)?.magnetic ? CRANE_MAGNET_REACH : 0.8) &&
             bottom(b) >= m.groundY - 1.5 &&
             c.cargo.length < 4
           ) {
@@ -291,8 +315,12 @@ export function updateCrane(g: Game) {
           const b = g.bodies.find((b) => b.id === id);
           if (b) {
             b.lifted = false;
+            b.anchored = false;
             b.grounded = false;
             b.vy = 0;
+            // A ride on the magnet leaves any old body magnetized.
+            if (b.kind === "corpse" && setTrait(g, b, "magnet", "crane") && firstTime(g, "craneMagnet"))
+              emit(g, { type: "speech", who: "bas", text: "Crane's magnetized one of you. It'll stick to anything scrap now. Like you stick to my yard." });
           }
         }
         c.cargo = [];

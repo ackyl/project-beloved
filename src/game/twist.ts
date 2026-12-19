@@ -67,6 +67,8 @@ export function readPaper(g: Game) {
     corpse: null,
     x: 0,
     y: 0,
+    trait: null,
+    traitNew: false,
   });
   return true;
 }

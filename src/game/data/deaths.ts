@@ -1,6 +1,9 @@
 // The Death Board: a hand-written registry. Each death has a trigger predicate
 // over a DeathEvent. The first matching entry wins, so specific combinations
-// sit above the general causes they refine.
+// sit above the general causes they refine. Some deaths leave a body with a
+// physical property (see traits.ts): death as a way of making tools.
+
+import type { TraitId } from "./traits";
 
 export type Cause =
   | "fall"
@@ -19,6 +22,9 @@ export type Cause =
   | "powerline"
   | "bored"
   | "planted"
+  | "springs"
+  | "inflator"
+  | "skyward"
   | "laughing";
 
 export type CorpsePose = "upright" | "flat" | "upside" | "cube";
@@ -37,6 +43,10 @@ export type DeathEvent = {
   bonks: number;
   /** Neighbours who could see the death. */
   watchers: number;
+  /** Thrown up by a spring-loaded body before the fall. */
+  launched: boolean;
+  /** For bonks: the body that landed had been thrown up by a spring. */
+  bonkLaunched: boolean;
 };
 
 export type DeathId =
@@ -60,11 +70,16 @@ export type DeathId =
   | "bored"
   | "embarrassment"
   | "plant"
+  | "woundUp"
+  | "overshot"
+  | "returnToSender"
+  | "hotAir"
+  | "weatherBalloon"
   | "laughing";
 
 export type DeathDef = {
   id: DeathId;
-  /** Board number, 1–21. */
+  /** Board number, 1–26. */
   n: number;
   name: string;
   /** The card's punchline. */
@@ -84,6 +99,8 @@ export type DeathDef = {
   twist?: boolean;
   pose: CorpsePose;
   tint: CorpseTint;
+  /** The property the body is left with, if any. */
+  trait?: TraitId;
   match: (e: DeathEvent) => boolean;
 };
 
@@ -113,6 +130,7 @@ export const DEATHS: DeathDef[] = [
     stars: 3,
     pose: "flat",
     tint: "none",
+    trait: "flat",
     match: (e) => e.cause === "tram",
   },
   {
@@ -161,6 +179,7 @@ export const DEATHS: DeathDef[] = [
     stars: 4,
     pose: "flat",
     tint: "none",
+    trait: "flat",
     match: (e) => e.cause === "vending",
   },
   {
@@ -173,6 +192,7 @@ export const DEATHS: DeathDef[] = [
     stars: 3,
     pose: "upright",
     tint: "zapped",
+    trait: "charged",
     match: (e) => e.cause === "power",
   },
   {
@@ -197,6 +217,7 @@ export const DEATHS: DeathDef[] = [
     stars: 4,
     pose: "flat",
     tint: "none",
+    trait: "magnet",
     match: (e) => e.cause === "fall" && e.lifted === "crane",
   },
   {
@@ -284,6 +305,7 @@ export const DEATHS: DeathDef[] = [
     corpses: true,
     pose: "upright",
     tint: "zapped",
+    trait: "charged",
     match: (e) => e.cause === "powerline",
   },
   {
@@ -340,8 +362,73 @@ export const DEATHS: DeathDef[] = [
     match: (e) => e.cause === "planted",
   },
   {
-    id: "laughing",
+    id: "woundUp",
     n: 21,
+    name: "Wound Too Tight",
+    joke: "Tightened the knee springs to eleven. They only went to ten.",
+    learned: "My service station has a 'too much' setting. I found it.",
+    hint: "your own service station tightens springs. ALL the way, if you ask nicely.",
+    stars: 3,
+    pose: "upright",
+    tint: "none",
+    trait: "spring",
+    match: (e) => e.cause === "springs",
+  },
+  {
+    id: "overshot",
+    n: 22,
+    name: "Overshot",
+    joke: "Boing. Boing. Boiiiing. Splat.",
+    learned: "What goes up is mostly me. What comes down is also me.",
+    hint: "bounce off a springy you. hold jump the whole way. don't aim.",
+    stars: 4,
+    corpses: true,
+    pose: "flat",
+    tint: "none",
+    match: (e) => e.cause === "fall" && e.launched,
+  },
+  {
+    id: "returnToSender",
+    n: 23,
+    name: "Return to Sender",
+    joke: "You threw yourself away. You came back.",
+    learned: "Springs return all parcels. Promptly. Onto the head.",
+    hint: "throw an old you onto a springy you. then stand where it lands. physics!",
+    stars: 5,
+    corpses: true,
+    pose: "flat",
+    tint: "none",
+    match: (e) => e.cause === "bonk" && e.bonkLaunched,
+  },
+  {
+    id: "hotAir",
+    n: 24,
+    name: "Full of Hot Air",
+    joke: "Inflated to 40 PSI. Rated for 30. Bas has the tyre gauge to prove it.",
+    learned: "I am not a tyre. I am, however, now a balloon.",
+    hint: "bas keeps a tyre pump up in his loft. getting up there is your problem.",
+    stars: 4,
+    pose: "upright",
+    tint: "none",
+    trait: "balloon",
+    match: (e) => e.cause === "inflator",
+  },
+  {
+    id: "weatherBalloon",
+    n: 25,
+    name: "Weather Balloon",
+    joke: "Last seen heading north. Very north. Upwards north.",
+    learned: "The sky has a top. I have touched it. It was cold.",
+    hint: "hold a floaty you over bas's big fan. the fan has to be ON.",
+    stars: 5,
+    corpses: true,
+    pose: "flat",
+    tint: "wet",
+    match: (e) => e.cause === "skyward",
+  },
+  {
+    id: "laughing",
+    n: 26,
     name: "Died Laughing",
     joke: "Not technically a death. Human: provisionally confirmed.",
     learned: "Only humans die laughing. I laughed.",
@@ -361,7 +448,9 @@ const MATCH_ORDER: DeathId[] = [
   "twoForOne",
   "groupHug",
   "crane",
+  "returnToSender",
   "selfInflicted",
+  "overshot",
   ...DEATHS.filter((d) => !d.bonus && !d.twist).map((d) => d.id),
 ];
 

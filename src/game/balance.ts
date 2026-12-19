@@ -3,8 +3,11 @@ export const STEP = 1 / 60;
 
 export const GRAVITY = 60;
 export const MAX_FALL = 18;
-/** Fastest upward speed. Per-tick travel stays under half a tile, so nothing tunnels. */
-export const MAX_RISE = 22;
+/**
+ * Fastest upward speed. A spring launch needs more than a jump; per-tick travel
+ * still stays well under one tile, so a single leading-edge check can't tunnel.
+ */
+export const MAX_RISE = 31;
 export const MAX_HORIZONTAL = 18;
 
 export const PLAYER_W = 0.7;
@@ -94,3 +97,44 @@ export const TWIST_AT = 12;
 /** Length of the dark stretch while the neighbours rebuild you. */
 export const TWIST_DARK_TICKS = 60 * 7;
 export const PARTY_TICKS = 60 * 12;
+
+// Body properties: every transformed body follows the same rules everywhere.
+/** Landing on a spring-loaded body: about 6 tiles up, or 7.75 holding jump or up. */
+export const SPRING_BOUNCE = 27;
+export const SPRING_BOOST = 30.5;
+/** A body that lands on a spring is thrown back up this fast (about 4.8 tiles). */
+export const SPRING_BODY_BOUNCE = 24;
+/** Bodies arriving slower than this just rest on the spring. */
+export const SPRING_MIN_SPEED = 3;
+/** Re-bounces of an already launched body lose this much speed each time. */
+export const SPRING_DAMPING = 0.6;
+/** Ticks a spring shows compressed after something bounces off it. */
+export const SPRING_SQUASH_TICKS = 12;
+/** A thrown flattened body glides: gravity is scaled down while it moves fast sideways. */
+export const GLIDE_GRAVITY = 0.15;
+export const GLIDE_MIN_SPEED = 3;
+/** A gliding body never sinks faster than this, and slowly loses sideways speed. */
+export const GLIDE_FALL = 2.5;
+export const GLIDE_DRAG = 0.6;
+/** Holding an inflated body: you never fall faster than this, and never take fall damage. */
+export const PARACHUTE_FALL = 3;
+/** How close a magnetized body has to be to scrap metal to snap onto it. */
+export const MAGNET_SNAP = 0.06;
+/** The crane magnet reaches further for magnetized bodies. */
+export const CRANE_MAGNET_REACH = 1.6;
+/** Bodies float in the canal with their bottom this far below the surface. */
+export const WATER_SURFACE = 30.3;
+export const FLOAT_SINK = 0.2;
+// Devices.
+export const LIFT_SPEED = 3.5;
+/** Updraft speeds: inflated bodies rise fastest, flattened ones ride it like a carpet. */
+export const FAN_PLAYER_LIFT = 5;
+/** Anything else in an updraft falls no faster than this. */
+export const FAN_SOFT_FALL = 4;
+export const FAN_ACCEL = 40;
+/** Bodies can go a little above the top of the map, but no further. */
+export const SKY_LIMIT = -1.6;
+/** A body stuck at the top of the sky this long gets fetched by Bas. */
+export const STRANDED_TICKS = 60 * 12;
+/** Bodies further than this above anything to stand on count as out of reach. */
+export const STRAY_HEIGHT = 4.6;

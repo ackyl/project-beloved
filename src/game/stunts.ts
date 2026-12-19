@@ -14,6 +14,7 @@ import { say } from "./interact";
 import { inZone } from "./machines";
 import { bottom, centerX, overlaps } from "./physics";
 import { findSpot } from "./props";
+import { setTrait } from "./traits";
 import type { Game } from "./state";
 
 /**
@@ -53,6 +54,13 @@ export function controlled(g: Game) {
     return true;
   }
   return false;
+}
+
+/** Old bodies that touch the power line come away charged. */
+export function chargeBodies(g: Game) {
+  const line = g.level.zones.find((z) => z.kind === "powerline");
+  if (!line) return;
+  for (const b of g.bodies) if (!b.held && !b.lifted && b.trait !== "charged" && overlaps(line, b)) setTrait(g, b, "charged", "powerline");
 }
 
 /** Timers and zones checked after movement. */

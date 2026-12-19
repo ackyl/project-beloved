@@ -1,7 +1,9 @@
 import { DEATH_TICKS, JUMP_BUFFER_TICKS, SKIP_AFTER, STEP } from "./balance";
 import { finishPrinting, respawn } from "./death";
 import { checkHazards, updateCompactor, updateCrane, updateTram, updateVending } from "./machines";
-import { controlled, updateKindness, updateStunts } from "./stunts";
+import { chargeBodies, controlled, updateKindness, updateStunts } from "./stunts";
+import { updateDevices } from "./devices";
+import { updateStranded } from "./traits";
 import { afterDeath, updateDark, updateParty } from "./twist";
 import { updatePlayer } from "./player";
 import { grabOrThrow, updateBodies } from "./props";
@@ -12,7 +14,7 @@ import type { Direction, Game } from "./state";
 // typed commands, and tick() advances one fixed 1/60 s step.
 export { createGame, drainEvents } from "./state";
 export type { Body, Direction, Game, GameEvent, Player } from "./state";
-export { heldBody } from "./props";
+export { heldBody, grabTarget } from "./props";
 
 export type Command =
   | { type: "move"; dir: Direction; pressed: boolean; source?: string }
@@ -68,6 +70,8 @@ export function command(g: Game, c: Command) {
 export function tick(g: Game) {
   g.ticks++;
   g.phaseTicks++;
+  // Sockets, lifts and fans first, so riders and updrafts are current for everything that moves.
+  updateDevices(g);
   if (g.phase === "alive") {
     const busy = controlled(g);
     const fall = busy || g.phase !== "alive" ? null : updatePlayer(g);
@@ -99,6 +103,8 @@ export function tick(g: Game) {
   updateVending(g);
   updateKindness(g);
   updateParty(g);
+  chargeBodies(g);
+  updateStranded(g);
   if (g.phase === "dead" && g.phaseTicks === 1) afterDeath(g);
 }
 

@@ -21,13 +21,14 @@ const untilAlive = (g: Game) => {
 };
 
 describe("the death registry", () => {
-  it("has 20 findable deaths plus the twist, numbered in order", () => {
-    expect(BOARD).toHaveLength(20);
-    expect(BOARD.map((d) => d.n)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  it("has 25 findable deaths plus the twist, numbered in order", () => {
+    expect(BOARD).toHaveLength(25);
+    expect(BOARD.map((d) => d.n)).toEqual(Array.from({ length: 25 }, (_, i) => i + 1));
+    expect(deathById.laughing.n).toBe(26);
     expect(deathById.laughing.twist).toBe(true);
   });
 
-  const base: DeathEvent = { cause: "fall", fall: 9, lifted: null, holdingCorpse: false, bonkKind: null, bonks: 1, watchers: 0 };
+  const base: DeathEvent = { cause: "fall", fall: 9, lifted: null, holdingCorpse: false, bonkKind: null, bonks: 1, watchers: 0, launched: false, bonkLaunched: false };
   it("prefers specific combinations over general causes", () => {
     expect(classify({ ...base, cause: "compactor", holdingCorpse: true })?.id).toBe("twoForOne");
     expect(classify({ ...base, cause: "compactor" })?.id).toBe("compacted");

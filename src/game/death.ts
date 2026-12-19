@@ -12,7 +12,9 @@ import { INTERIOR, tileAt } from "./level/level";
 import { reaction } from "./data/neighbours";
 import { bottom, centerX, isFree } from "./physics";
 import { findSpot, heldBody, place, carryPosition } from "./props";
-import { corpseSize, emit, newPlayer, type Body, type Game } from "./state";
+import { emit, newPlayer, type Body, type Game } from "./state";
+import { bodySize, discover } from "./traits";
+import type { TraitId } from "./data/traits";
 
 /** Neighbours can see deaths outdoors within this many tiles. */
 export const SIGHT = { x: 22, y: 14 };
@@ -36,8 +38,8 @@ export type KillOptions = Partial<Omit<DeathEvent, "cause">> & {
   pose?: CorpsePose;
 };
 
-function newCorpse(g: Game, pose: CorpsePose, tint: Body["tint"], cx: number, by: number): Body {
-  const size = corpseSize(pose);
+function newCorpse(g: Game, pose: CorpsePose, tint: Body["tint"], cx: number, by: number, trait?: TraitId): Body {
+  const size = bodySize({ kind: "corpse", pose, trait });
   const corpse: Body = {
     id: g.nextId++,
     kind: "corpse",
@@ -52,6 +54,7 @@ function newCorpse(g: Game, pose: CorpsePose, tint: Body["tint"], cx: number, by
     pose,
     tint,
     attempt: g.attempts,
+    ...(trait ? { trait } : {}),
   };
   if (!isFree(g.level, corpse)) {
     const spot = findSpot(g, size.w, size.h, cx, by);
@@ -59,7 +62,7 @@ function newCorpse(g: Game, pose: CorpsePose, tint: Body["tint"], cx: number, by
     else {
       // The player's own box is always free, and an upright corpse fits it exactly.
       const p = g.player;
-      Object.assign(corpse, corpseSize("upright"), { pose: "upright", x: p.x, y: p.y });
+      Object.assign(corpse, bodySize({ kind: "corpse", pose: "upright" }), { pose: "upright", trait: undefined, x: p.x, y: p.y });
     }
   }
   // Dying on top of an old body stacks the new one on it instead of overlapping.
@@ -88,12 +91,15 @@ export function kill(g: Game, cause: Cause, o: KillOptions = {}) {
     bonkKind: o.bonkKind ?? null,
     bonks: o.bonks ?? 0,
     watchers: o.watchers ?? watchers(g),
+    launched: o.launched ?? p.launched,
+    bonkLaunched: o.bonkLaunched ?? false,
   };
   // Drop whatever was carried, where it was carried.
   if (held) {
     held.held = false;
     p.holding = null;
-    place(g, held, [carryPosition(p, held)]);
+    const carried = carryPosition(p, held);
+    place(g, held, [{ x: carried.x, y: Math.max(0.2, carried.y) }]);
   }
   g.attempts++;
   const def = classify(event);
@@ -109,15 +115,17 @@ export function kill(g: Game, cause: Cause, o: KillOptions = {}) {
     }
   }
   const pose = o.pose ?? def?.pose ?? UNCATALOGUED.pose,
-    tint = def?.tint ?? UNCATALOGUED.tint;
+    tint = def?.tint ?? UNCATALOGUED.tint,
+    trait = o.pose === "cube" ? undefined : def?.trait;
   const at = o.at ?? { x: centerX(p), y: bottom(p) };
-  const corpse = newCorpse(g, pose, tint, at.x, at.y);
+  const corpse = newCorpse(g, pose, tint, at.x, at.y, trait);
+  const traitNew = corpse.trait ? discover(g, corpse.trait) : false;
   if (o.fling) {
     corpse.vx = o.fling.vx;
     corpse.vy = o.fling.vy;
   }
   g.bodies.push(corpse);
-  cartOldest(g);
+  cartOldest(g, corpse.id);
   g.phase = "dead";
   g.phaseTicks = 0;
   g.skip = false;
@@ -131,13 +139,15 @@ export function kill(g: Game, cause: Cause, o: KillOptions = {}) {
     corpse: corpse.id,
     x: centerX(corpse),
     y: bottom(corpse),
+    trait: corpse.trait ?? null,
+    traitNew,
   };
   emit(g, { type: "death", ...g.last });
   // Someone who saw it says something.
   const seen = g.level.neighbours.filter((n) => sees(g, n, corpse));
   if (seen.length) {
     const who = seen[g.attempts % seen.length];
-    emit(g, { type: "speech", who: who.id, text: reaction(who.id, g.last.id, g.attempts) });
+    emit(g, { type: "speech", who: who.id, text: reaction(who.id, g.last.id, g.attempts, corpse.trait) });
   }
 }
 
@@ -145,12 +155,18 @@ function sees(g: Game, n: { x: number; y: number }, b: { x: number; y: number; w
   return Math.abs(n.x - (b.x + b.w / 2)) <= SIGHT.x && Math.abs(n.y - (b.y + b.h)) <= SIGHT.y && !INTERIOR.has(tileAt(g.level, Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h - 0.5)));
 }
 
-/** Bas wheels the oldest body away once there are too many. */
-function cartOldest(g: Game) {
+/**
+ * Bas wheels the oldest body away once there are too many. Plain bodies go
+ * first; the useful ones only when nothing else is left to take.
+ */
+function cartOldest(g: Game, newest: number) {
   const corpses = g.bodies.filter((b) => b.kind === "corpse");
-  while (corpses.length > CORPSE_CAP) {
-    const oldest = corpses.shift()!;
-    if (oldest.held || oldest.lifted) continue;
+  let extra = corpses.length - CORPSE_CAP;
+  const order = [...corpses.filter((b) => !b.trait), ...corpses.filter((b) => b.trait)];
+  for (const oldest of order) {
+    if (extra <= 0) break;
+    if (oldest.held || oldest.lifted || oldest.id === newest) continue;
+    extra--;
     g.bodies.splice(g.bodies.indexOf(oldest), 1);
     g.carted++;
     emit(g, { type: "carted", attempt: oldest.attempt ?? 0 });
