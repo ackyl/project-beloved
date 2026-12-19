@@ -331,6 +331,93 @@ kbd {
   max-height: calc(100dvh - 32px);
   overflow: auto;
 }
+/* Body properties: on death cards, as a discovery card, and on the board's shelf. */
+.body-sprite {
+  image-rendering: pixelated;
+  flex: none;
+}
+.property {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: rgb(21 29 42 / 0.08);
+}
+.property.new {
+  background: #e4f1ee;
+  box-shadow: inset 0 0 0 1px #8fc9c4;
+}
+.property p {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+}
+.property-top {
+  font: 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b6255;
+}
+.property.new .property-top {
+  color: #2f7a73;
+}
+.property b {
+  font-size: 18px;
+}
+.property-line {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.death-card.discovery {
+  padding: 10px 12px;
+}
+.death-card.discovery .property {
+  margin: 0;
+}
+.shelf h3,
+.deaths-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 4px 0 10px;
+  font-size: 18px;
+}
+.shelf ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.shelf li {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  border-radius: 3px;
+  color: var(--ink);
+  background: #e7efe9;
+  box-shadow: inset 0 -3px 0 #b9c7bf;
+}
+.shelf li.locked {
+  background: #d9d3c6;
+  opacity: 0.85;
+}
+.shelf .line {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.shelf .meta {
+  font: 12px var(--mono);
+  color: #4d5a66;
+}
+.polaroids .leaves {
+  color: #2f7a73;
+}
 .polaroids {
   margin: 0;
   padding: 0;

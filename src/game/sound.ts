@@ -98,6 +98,27 @@ export class Sound {
   laugh() {
     [0, 0.14, 0.28, 0.42].forEach((at, i) => this.tone(520 + i * 40, 0.1, 0.02, at, "triangle", 420));
   }
+  /** A spring letting go. */
+  boing() {
+    this.tone(180, 0.22, 0.03, 0, "triangle", 720);
+    this.tone(720, 0.12, 0.012, 0.16, "sine", 520);
+  }
+  /** A magnetized body snapping onto metal. */
+  clank() {
+    this.tone(1240, 0.05, 0.022, 0, "square", 980);
+    this.tone(310, 0.09, 0.03, 0.02, "square", 200);
+  }
+  /** A socket waking a machine up, or letting it go. */
+  power(on: boolean) {
+    if (on) {
+      this.tone(110, 0.3, 0.02, 0, "sawtooth", 220);
+      this.tone(880, 0.06, 0.012, 0.22, "square", 1320);
+    } else this.tone(220, 0.35, 0.02, 0, "sawtooth", 70);
+  }
+  /** A new body property, written down. */
+  discover() {
+    [0, 0.09, 0.18].forEach((at, i) => this.tone([659, 880, 1175][i], 0.14, 0.02, at, "triangle"));
+  }
   speak() {
     this.tone(600, 0.04, 0.012, 0, "triangle", 680);
     this.tone(560, 0.04, 0.012, 0.06, "triangle", 500);

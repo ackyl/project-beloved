@@ -641,3 +641,44 @@ describe("saving properties", () => {
     expect(r.bodies.find((b) => b.kind === "corpse")!.trait).toBeUndefined();
   });
 });
+
+describe("onboarding, by input alone", () => {
+  it("make a spring at the service station, carry it outside, bounce onto Rook's balcony", () => {
+    const g = createGame();
+    settle(g, 10);
+    holdUntil(g, "right", (g) => centerX(g.player) >= 30.2);
+    interact(g);
+    expect(untilDead(g, 5).id).toBe("woundUp");
+    untilAlive(g);
+    settle(g, 30);
+    const spring = corpses(g)[0];
+    holdUntil(g, "right", (g) => centerX(g.player) >= centerX(spring) - 0.9);
+    grab(g);
+    expect(g.player.holding).toBe(spring.id);
+    // Out of the east door with it, to just under the fire escape balcony.
+    holdUntil(g, "right", (g) => centerX(g.player) >= 46.6, 900);
+    settle(g, 20);
+    press(g, "down");
+    grab(g);
+    release(g, "down");
+    settle(g, 30);
+    expect(spring.held).toBe(false);
+    expect(centerX(spring)).toBeGreaterThan(46.5);
+    expect(centerX(spring)).toBeLessThan(48.5);
+    // Step back, hop on, and up.
+    holdUntil(g, "left", (g) => centerX(g.player) <= 45.9, 120);
+    settle(g, 10);
+    press(g, "right");
+    command(g, { type: "jump", pressed: true });
+    for (let i = 0; i < 90 && !drainEvents(g).some((e) => e.type === "boing"); i++) {
+      tick(g);
+      if (centerX(g.player) >= centerX(spring) - 0.1) release(g, "right");
+    }
+    release(g, "right");
+    command(g, { type: "jump", pressed: false });
+    run(g, 120);
+    expect(g.phase).toBe("alive");
+    expect(bottom(g.player)).toBeCloseTo(24, 2);
+    expect(g.seen).toContain("springLanded");
+  });
+});

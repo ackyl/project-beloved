@@ -75,6 +75,7 @@ export function setTrait(g: Game, b: Body, trait: TraitId | undefined, source: s
     const first = discover(g, trait);
     fx(g, trait === "charged" ? "spark" : trait === "balloon" ? "pop" : "dust", cx, by - b.h / 2);
     if (announce) emit(g, { type: "trait", id: b.id, trait, first, source });
+    if (first && announce) emit(g, { type: "speech", who: "you", text: TRAITS[trait].firstLine });
   }
   return true;
 }

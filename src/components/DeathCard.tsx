@@ -1,5 +1,22 @@
 import { deathById, UNCATALOGUED } from "../game/data/deaths";
+import { TRAITS, type TraitId } from "../game/data/traits";
 import type { LastDeath } from "../game/state";
+import { BodySprite } from "./BodySprite";
+
+/** The property panel: name, the body itself, and one short sentence. */
+export function PropertyNote({ trait, isNew }: { trait: TraitId; isNew: boolean }) {
+  const t = TRAITS[trait];
+  return (
+    <div className={`property${isNew ? " new" : ""}`}>
+      <BodySprite trait={trait} scale={2} />
+      <p>
+        <span className="property-top">{isNew ? "New property" : "Body left behind"}</span>
+        <b>{t.name}</b>
+        {isNew ? <span className="property-line">{t.line}</span> : null}
+      </p>
+    </div>
+  );
+}
 
 const pad = (n: number) => String(n).padStart(3, "0");
 export const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
@@ -50,6 +67,7 @@ export function DeathCard({ death }: { death: LastDeath }) {
       <p className="log">
         Still not human. Learned: {def?.learned ?? UNCATALOGUED.learned}
       </p>
+      {death.trait ? <PropertyNote trait={death.trait} isNew={death.traitNew} /> : null}
       {death.bonus.map((id) => (
         <p className="bonus" key={id}>
           Also unlocked: #{deathById[id].n} {deathById[id].name}

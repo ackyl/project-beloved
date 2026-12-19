@@ -30,6 +30,8 @@ export type TraitDef = {
   parachute?: boolean;
   /** What Rook calls it when it shows up in a lineup. */
   nickname: string;
+  /** The android's first reaction, the first time this property turns up. */
+  firstLine: string;
 };
 
 export const TRAITS: Record<TraitId, TraitDef> = {
@@ -42,6 +44,7 @@ export const TRAITS: Record<TraitId, TraitDef> = {
     maxFall: 18,
     bounces: true,
     nickname: "the springy one",
+    firstLine: "Huh. That one came out springy. I wonder what it bounces.",
   },
   flat: {
     id: "flat",
@@ -53,6 +56,7 @@ export const TRAITS: Record<TraitId, TraitDef> = {
     glides: true,
     airLift: 2.5,
     nickname: "the flat one",
+    firstLine: "That one's flat. Very flat. Bridge-shaped, even.",
   },
   charged: {
     id: "charged",
@@ -62,6 +66,7 @@ export const TRAITS: Record<TraitId, TraitDef> = {
     maxFall: 18,
     powers: true,
     nickname: "the buzzy one",
+    firstLine: "That one's still humming. Somebody could plug something into that.",
   },
   magnet: {
     id: "magnet",
@@ -71,6 +76,7 @@ export const TRAITS: Record<TraitId, TraitDef> = {
     maxFall: 18,
     magnetic: true,
     nickname: "the clingy one",
+    firstLine: "That one's clinging to things. Scrap metal, mostly.",
   },
   balloon: {
     id: "balloon",
@@ -82,6 +88,7 @@ export const TRAITS: Record<TraitId, TraitDef> = {
     airLift: 4,
     parachute: true,
     nickname: "the floaty one",
+    firstLine: "That one floats! I should hold onto it. Literally.",
   },
 };
 

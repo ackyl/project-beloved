@@ -14,7 +14,7 @@ import { bottom, centerX, isFree } from "./physics";
 import { findSpot, heldBody, place, carryPosition } from "./props";
 import { emit, newPlayer, type Body, type Game } from "./state";
 import { bodySize, discover } from "./traits";
-import type { TraitId } from "./data/traits";
+import { TRAITS, type TraitId } from "./data/traits";
 
 /** Neighbours can see deaths outdoors within this many tiles. */
 export const SIGHT = { x: 22, y: 14 };
@@ -143,6 +143,7 @@ export function kill(g: Game, cause: Cause, o: KillOptions = {}) {
     traitNew,
   };
   emit(g, { type: "death", ...g.last });
+  if (traitNew && corpse.trait) emit(g, { type: "speech", who: "you", text: TRAITS[corpse.trait].firstLine });
   // Someone who saw it says something.
   const seen = g.level.neighbours.filter((n) => sees(g, n, corpse));
   if (seen.length) {

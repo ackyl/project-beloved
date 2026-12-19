@@ -1,9 +1,9 @@
 import { drawNeighbour } from "./neighbours";
 import type { Game } from "../game/simulation";
-import { tramBox } from "../game/props";
+import { grabTarget, tramBox } from "../game/props";
 import type { Decor } from "../game/level/level";
 import { bottom, centerX } from "../game/physics";
-import { android, brush, corpse, glow, poly, printing, type Brush, type Pose, type Rect } from "./pixels";
+import { android, bodySprite, brush, glow, poly, printing, type Brush, type Pose, type Rect } from "./pixels";
 import { KINDNESS_TICKS, PARTY_TICKS, PIGEON_GATHER_TICKS, PRINT_TICKS, SOLAR_TICKS } from "../game/balance";
 
 import { bulkhead, city, drawInteriorTile, drawTile, hash, observationBay, serviceStation, T } from "./scenery";
@@ -74,9 +74,20 @@ function drawDecor(c: Brush, r: Rect, d: Decor, camX: number, camY: number, t: n
     case "observationBay":
       observationBay(r, x, y);
       return;
-    case "serviceStation":
+    case "serviceStation": {
       serviceStation(r, x, y);
+      // The knee-spring tension dial: a brass coil and a needle resting in the red.
+      r(x - 23, y - 33, 13, 9, "#1b2437");
+      r(x - 22, y - 32, 11, 7, "#e9e1cf");
+      r(x - 21, y - 31, 3, 1, "#d29a3d");
+      r(x - 21, y - 29, 3, 1, "#d29a3d");
+      r(x - 21, y - 27, 3, 1, "#d29a3d");
+      r(x - 16, y - 31, 4, 5, "#c9c3ba");
+      r(x - 13, y - 31, 1, 2, "#e05a45");
+      const twitch = reduced ? 0 : Math.floor(t / 40) % 2;
+      r(x - 15 + twitch, y - 29, 1, 3, "#3b332e");
       return;
+    }
     case "bulkhead":
       bulkhead(r, x, y);
       return;
@@ -320,6 +331,68 @@ function drawDecor(c: Brush, r: Rect, d: Decor, camX: number, camY: number, t: n
     case "laundry":
       laundry(c, r, x, y, Math.round((d.x2 ?? d.x) * T - camX), Math.round((d.y2 ?? d.y) * T - camY), t, reduced);
       return;
+    case "brokenLadder": {
+      // The fire escape's lower flight rusted off: two stubs, and the rest on the pavement.
+      r(x - 7, y, 2, 9, "#5b524b");
+      r(x + 5, y, 2, 6, "#5b524b");
+      r(x - 7, y + 4, 14, 1, "#7b6f63");
+      r(x - 5, y + 8, 1, 2, "#7b6f63");
+      const ground = Math.round(30 * T - camY);
+      r(x + 4, ground - 3, 26, 3, "#4d463f");
+      for (let i = 0; i < 5; i++) r(x + 6 + i * 5, ground - 4, 1, 4, "#7b6f63");
+      return;
+    }
+    case "loft": {
+      // Bas's loft: braces down to the bracket, a railing, a hand-painted sign.
+      const x2 = Math.round((d.x2 ?? d.x) * T - camX);
+      r(x, y - 9, x2 - x, 1, "#8e8a80");
+      for (let px = x; px <= x2; px += 12) r(px, y - 9, 1, 9, "#6e6a62");
+      c.strokeStyle = "#55504a";
+      c.beginPath();
+      c.moveTo(x + 8, y + 2);
+      c.lineTo(x + 24, y + 3 * T);
+      c.stroke();
+      r(x + 30, y - 18, 30, 8, "#3b332e");
+      r(x + 31, y - 17, 28, 6, "#d29a3d");
+      r(x + 34, y - 15, 3, 2, "#3b332e");
+      r(x + 39, y - 15, 3, 2, "#3b332e");
+      r(x + 44, y - 15, 3, 2, "#3b332e");
+      r(x + 50, y - 15, 6, 2, "#3b332e");
+      return;
+    }
+    case "inflator": {
+      // Tyre compressor: a tank, a gauge and a coiled hose.
+      r(x - 9, y - 13, 18, 13, "#1f2a3a");
+      r(x - 8, y - 12, 16, 11, "#b8483f");
+      r(x - 8, y - 12, 16, 2, "#de6f5f");
+      r(x - 6, y - 9, 6, 6, "#e9e1cf");
+      r(x - 4, y - 7, 2, 2, "#3b332e");
+      r(x - 3, y - 8, 1, 2, "#e05a45");
+      r(x + 3, y - 8, 4, 1, "#3b332e");
+      r(x + 3, y - 6, 4, 1, "#3b332e");
+      r(x + 9, y - 6, 4, 2, "#2d2a28");
+      r(x + 12, y - 4, 2, 4, "#2d2a28");
+      r(x + 8, y - 1, 6, 1, "#2d2a28");
+      if (!reduced && Math.floor(t / 30) % 4 === 0) r(x + 14, y - 3, 2, 1, "#e9e1cf");
+      return;
+    }
+    case "crowsNest": {
+      const x2 = Math.round((d.x2 ?? d.x) * T - camX);
+      r(x, y - 8, x2 - x, 1, "#a87632");
+      for (let px = x; px <= x2; px += 14) r(px, y - 8, 1, 8, "#a87632");
+      r(x2 - 2, y - 26, 1, 18, "#55504a");
+      const wave = reduced ? 0 : Math.floor(t / 12) % 2;
+      r(x2 - 1, y - 26, 8, 5 - wave, "#d29a3d");
+      return;
+    }
+    case "craneLever": {
+      r(x - 4, y - 8, 8, 8, "#3b332e");
+      r(x - 3, y - 7, 6, 3, "#55504a");
+      const pulled = g.crane?.phase !== "idle";
+      r(x + (pulled ? 1 : -1), y - 15, 1, 8, "#8e8a80");
+      r(x + (pulled ? 0 : -2), y - 17, 3, 3, "#e05a45");
+      return;
+    }
     case "tank":
       return;
   }
@@ -414,9 +487,19 @@ export function scene() {
         by = Math.round(b.y * T - camY),
         bw = Math.round(b.w * T),
         bh = Math.round(b.h * T);
-      if (b.kind === "corpse")
-        corpse(c, (b.x + b.w / 2) * T - camX, (b.y + b.h) * T - camY, b.pose ?? "flat", b.tint, (b.attempt ?? 0) % 2 === 1);
-      else drawProp(r, b.kind, bx, by, bw, bh);
+      if (b.kind === "corpse") {
+        // Bodies settle with a little squash when they land.
+        const age = b.landed === undefined ? 99 : t - b.landed;
+        const feetX = (b.x + b.w / 2) * T - camX,
+          feetY = (b.y + b.h) * T - camY;
+        if (age < 8 && !reduced) {
+          c.save();
+          c.translate(Math.round(feetX), Math.round(feetY));
+          c.scale(1 + (8 - age) * 0.015, 1 - (8 - age) * 0.02);
+          bodySprite(c, 0, 0, b, t, reduced);
+          c.restore();
+        } else bodySprite(c, feetX, feetY, b, t, reduced);
+      } else drawProp(r, b.kind, bx, by, bw, bh);
     };
     for (const b of g.bodies) if (b.id !== held || g.phase !== "alive") drawBody(b);
     if (g.phase === "alive") {
@@ -468,6 +551,23 @@ export function scene() {
       if (g.rebuilt && g.phaseTicks >= PRINT_TICKS - 2) rebuiltParts(r, centerX(p) * T - camX, bottom(p) * T - camY, p.facing < 0);
     }
     for (const b of g.bodies) if (b.id === held && g.phase === "alive") drawBody(b);
+    drawFx(r, g, camX, camY, t, reduced);
+    // What Q would pick up: four small corners, so targeting is never a guess.
+    const target = grabTarget(g);
+    if (target) {
+      const x0 = Math.round(target.x * T - camX) - 2,
+        y0 = Math.round(target.y * T - camY) - 2,
+        x1 = Math.round((target.x + target.w) * T - camX) + 1,
+        y1 = Math.round((target.y + target.h) * T - camY) + 1;
+      const col = reduced || Math.floor(t / 20) % 3 ? "#ffd27a" : "#fff0c2";
+      for (const [cx, cy, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+        r(cx, cy, 1, 1, col);
+        r(cx + dx, cy, 1, 1, col);
+        r(cx + dx * 2, cy, 1, 1, col);
+        r(cx, cy + dy, 1, 1, col);
+        r(cx, cy + dy * 2, 1, 1, col);
+      }
+    }
 
     // Rooftop party confetti.
     if (g.party && g.party < PARTY_TICKS && !reduced)
@@ -495,7 +595,128 @@ export function scene() {
 /** Shared with the DOM shell so it can place speech bubbles over the canvas. */
 export const view = { camX: 0, camY: 0, w: 1, h: 1 };
 
+/** Dust, boings, sparks, clanks, pops and splashes, each short-lived. */
+function drawFx(r: Rect, g: Game, camX: number, camY: number, t: number, reduced: boolean) {
+  for (const f of g.fx) {
+    const age = t - f.tick;
+    if (age > 24 || age < 0) continue;
+    const x = Math.round(f.x * T - camX),
+      y = Math.round(f.y * T - camY);
+    const k = reduced ? 0.5 : age / 24;
+    switch (f.kind) {
+      case "dust":
+        for (let i = -2; i <= 2; i++) if (i) r(x + i * (3 + k * 8), y - 1 - k * 3 - (i % 2 ? 1 : 0), 2, 1, "rgba(190,184,170," + (1 - k) + ")");
+        break;
+      case "boing":
+        if (age < 14) {
+          const w = 6 + age;
+          r(x - w, y - 3 - age, 2, 1, "#fff0c2");
+          r(x + w - 2, y - 3 - age, 2, 1, "#fff0c2");
+          r(x - w / 2, y - 6 - age, 2, 1, "#ffd27a");
+          r(x + w / 2 - 2, y - 6 - age, 2, 1, "#ffd27a");
+        }
+        break;
+      case "spark":
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + f.tick;
+          r(x + Math.cos(a) * (2 + k * 12), y + Math.sin(a) * (2 + k * 9) - k * 4, 1, 2, i % 2 ? "#ffe37a" : "#8fe3ff");
+        }
+        break;
+      case "clank":
+        if (age < 10) {
+          r(x - 4 - age, y, 3, 1, "#f2f4f5");
+          r(x + 2 + age, y, 3, 1, "#f2f4f5");
+          r(x, y - 4 - age, 1, 3, "#f2f4f5");
+        }
+        break;
+      case "pop":
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          r(x + Math.cos(a) * (4 + k * 14), y + Math.sin(a) * (4 + k * 14), 2, 2, palette.cloth[i % 5]);
+        }
+        break;
+      case "splash":
+        for (let i = -2; i <= 2; i++) r(x + i * 4 * (0.5 + k), y - 6 * Math.sin(Math.PI * k) - Math.abs(i), 1, 2, "#9cc7cf");
+        break;
+    }
+  }
+}
+
+/** Socket pads, cables, Bas's lift and the yard fan. */
+function drawDevices(c: Brush, r: Rect, g: Game, camX: number, camY: number, t: number, reduced: boolean) {
+  for (const d of g.level.devices) {
+    const on = g.devices[d.id].powered;
+    const sx = Math.round(d.socket.x * T - camX),
+      sy = Math.round((d.socket.y + d.socket.h - 0.1) * T - camY),
+      sw = Math.round(d.socket.w * T);
+    // The cable, run along the ground to the machine it feeds.
+    const end = d.kind === "lift" ? { x: d.x + 0.2, y: d.bottom } : { x: d.air.x + d.air.w / 2, y: d.socket.y + d.socket.h - 0.1 };
+    const ex = Math.round(end.x * T - camX),
+      ey = Math.round(end.y * T - camY) - 1;
+    const cable = on ? "#5fbfd6" : "#2d3442";
+    r(Math.min(sx + sw, ex), sy - 1, Math.abs(ex - (sx + sw)), 1, cable);
+    if (ey !== sy - 1) r(ex, Math.min(sy - 1, ey), 1, Math.abs(ey - (sy - 1)), cable);
+    if (on && !reduced) {
+      const pulse = (t * 2) % Math.max(8, Math.abs(ex - sx));
+      r(Math.min(sx, ex) + pulse, sy - 1, 2, 1, "#dffaff");
+    }
+    // The pad: a plate with a bolt on it that lights up.
+    if (on) glow(c, sx + sw / 2, sy - 3, 16, "130,220,255", 0.35);
+    r(sx - 1, sy - 3, sw + 2, 3, "#1b2437");
+    r(sx, sy - 3, sw, 1, on ? "#8fe3ff" : "#5f6f82");
+    const bx = sx + Math.round(sw / 2) - 2;
+    r(bx + 2, sy - 8, 2, 3, on ? "#ffe37a" : "#9a8a5c");
+    r(bx, sy - 6, 4, 1, on ? "#ffe37a" : "#9a8a5c");
+    r(bx, sy - 5, 2, 2, on ? "#ffe37a" : "#9a8a5c");
+    if (d.kind === "lift") {
+      const x = Math.round(d.x * T - camX),
+        w = Math.round(d.w * T),
+        top = Math.round((d.top - 2.2) * T - camY),
+        base = Math.round(d.bottom * T - camY),
+        y = Math.round(g.devices[d.id].y * T - camY);
+      // Rails and braces.
+      for (const rx of [x - 2, x + w]) {
+        r(rx, top, 2, base - top, "#55504a");
+        r(rx, top, 1, base - top, "#7b766c");
+      }
+      for (let yy = top + 8; yy < base; yy += 24) r(x, yy, w, 1, "rgba(85,80,74,0.6)");
+      // Winch housing with its status light.
+      r(x - 4, top - 6, w + 8, 7, "#3b332e");
+      r(x - 3, top - 5, w + 6, 1, "#6e6a62");
+      r(x + w / 2 - 1, top - 4, 3, 3, on ? "#8ff0a8" : "#e05a45");
+      if (on) glow(c, x + w / 2, top - 3, 10, "143,240,168", 0.3);
+      r(x + w / 2, top + 1, 1, Math.max(0, y - top - 1), "#2d2a28");
+      // The platform.
+      r(x, y, w, 3, "#8e8a80");
+      r(x, y, w, 1, "#c9c3ba");
+      for (let px = x + 2; px < x + w - 1; px += 4) r(px, y + 1, 2, 1, "#55504a");
+      r(x + 1, y + 3, w - 2, 2, "#3b332e");
+    } else {
+      const x = Math.round(d.air.x * T - camX),
+        w = Math.round(d.air.w * T),
+        base = Math.round((d.air.y + d.air.h) * T - camY);
+      // The fan housing on the ground, blades spinning when it runs.
+      r(x - 2, base - 11, w + 4, 11, "#2b3446");
+      r(x - 1, base - 10, w + 2, 1, "#6d7c8e");
+      r(x + 1, base - 8, w - 2, 6, "#161f2c");
+      const frame = on && !reduced ? Math.floor(t / 2) % 3 : 0;
+      for (let i = 0; i < 3; i++) r(x + 2 + ((i * 7 + frame * 2) % (w - 5)), base - 7, 3, 4, "#9fb0bd");
+      for (let i = 0; i < w; i += 3) r(x + i, base - 10, 1, 1, "#3c4659");
+      if (on) {
+        // Streaks rising through the updraft.
+        const top = Math.max(0, Math.round(d.air.y * T - camY));
+        for (let i = 0; i < 10; i++) {
+          const rise = reduced ? i * 37 : (t * 3 + i * 53) % Math.max(1, base - top);
+          const yy = base - 12 - rise;
+          if (yy > top) r(x + 2 + ((i * 5) % (w - 4)), yy, 1, 4, "rgba(220,240,245,0.35)");
+        }
+      }
+    }
+  }
+}
+
 function drawMachines(c: Brush, r: Rect, g: Game, camX: number, camY: number, t: number, reduced: boolean) {
+  drawDevices(c, r, g, camX, camY, t, reduced);
   for (const n of g.level.neighbours)
     drawNeighbour(r, n.id, Math.round(n.x * T - camX), Math.round(n.y * T - camY));
   const crane = g.crane,

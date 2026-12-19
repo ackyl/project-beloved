@@ -1,6 +1,6 @@
 import type { NeighbourId } from "../level/level";
 import { BOARD, deathById, type DeathId } from "./deaths";
-import type { TraitId } from "./traits";
+import { TRAITS, type TraitId } from "./traits";
 
 // The four residents. Lines are short and chosen from game state: how many
 // attempts, which deaths, and how far the twist has gone. No dialogue trees.
@@ -83,7 +83,7 @@ export function talk(id: NeighbourId, s: TalkState): string {
       if (s.traits?.length && s.talks % 4 === 3)
         return s.traits.length >= 5
           ? "springy, flat, buzzy, clingy, floaty. you've made a whole toolbox out of you. that's either art or a cry for help. five stars."
-          : `you're making stuff out of yourself now. ${s.traits.length} kinds so far. my teacher says that's 'upcycling'.`;
+          : `you're making stuff out of yourself now. ${s.traits.length} kind${s.traits.length > 1 ? "s" : ""} so far. ${TRAITS[s.traits[s.traits.length - 1]].nickname} is my favourite.`;
       return pick(
         [
           `that's ${found(s)} out of ${BOARD.length}. next one: ${next.hint}`,

@@ -17,7 +17,8 @@ import { HowToPlay } from "./HowToPlay";
 import { hasSeenGuide, rememberGuide } from "../platform/guide";
 import { GameCanvas } from "./GameCanvas";
 import { Icon } from "./Icon";
-import { DeathCard } from "./DeathCard";
+import { DeathCard, PropertyNote } from "./DeathCard";
+import { TRAIT_ORDER, type TraitId } from "../game/data/traits";
 import { DeathBoard } from "./DeathBoard";
 import { erase, load, save, type Store } from "../game/save";
 import { PAPER } from "../game/twist";
@@ -56,6 +57,7 @@ export function App() {
     [sound] = useState(() => new Sound()),
     [audio, setAudio] = useState(false),
     [card, setCard] = useState<LastDeath | null>(null),
+    [found, setFound] = useState<TraitId | null>(null),
     [hint, setHint] = useState<string | null>(null),
     [carrying, setCarrying] = useState(g.player.holding !== null),
     [bubbles, setBubbles] = useState<Bubble[]>([]),
@@ -64,9 +66,12 @@ export function App() {
   const dialog = useRef<HTMLDivElement>(null),
     returnFocus = useRef<HTMLElement | null>(null),
     cardTimer = useRef(0),
+    foundTimer = useRef(0),
     bubbleKey = useRef(0),
     bubbleLayer = useRef<HTMLDivElement>(null);
   const paused = modal !== null;
+  // Development builds expose the live game for inspection in the console.
+  if (import.meta.env.DEV) (window as unknown as { __beloved: GameState }).__beloved = g;
 
   // Save on meaningful events (see handle), every few seconds, and on leaving.
   useEffect(() => {
@@ -95,7 +100,9 @@ export function App() {
   const startOver = () => {
     erase(storage());
     window.clearTimeout(cardTimer.current);
+    window.clearTimeout(foundTimer.current);
     setCard(null);
+    setFound(null);
     setBubbles([]);
     setDark(null);
     setG(createGame());
@@ -178,7 +185,13 @@ export function App() {
     };
   }, [sound]);
 
-  useEffect(() => () => window.clearTimeout(cardTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(cardTimer.current);
+      window.clearTimeout(foundTimer.current);
+    },
+    [],
+  );
 
   const handle = (e: GameEvent) => {
     switch (e.type) {
@@ -186,6 +199,7 @@ export function App() {
         save(storage(), g);
         if (e.cause === "laughing") sound.laugh();
         else sound.death(e.isNew);
+        if (e.traitNew) window.setTimeout(() => sound.discover(), 900);
         setCard(e);
         window.clearTimeout(cardTimer.current);
         cardTimer.current = window.setTimeout(() => setCard(null), CARD_MS);
@@ -204,6 +218,30 @@ export function App() {
         return;
       case "bonk":
         sound.bonk();
+        return;
+      case "boing":
+        sound.boing();
+        return;
+      case "stick":
+        sound.clank();
+        return;
+      case "power":
+        sound.power(e.on);
+        return;
+      case "trait":
+        // A machine changed a body you were carrying: show the property the first time.
+        if (e.first) {
+          sound.discover();
+          save(storage(), g);
+          setFound(e.trait);
+          window.clearTimeout(foundTimer.current);
+          foundTimer.current = window.setTimeout(() => setFound(null), CARD_MS);
+          setRevision((n) => n + 1);
+        }
+        return;
+      case "fetched":
+        sound.slam();
+        save(storage(), g);
         return;
       case "jump":
         sound.jump();
@@ -270,7 +308,8 @@ export function App() {
     }
   };
 
-  const found = uniqueDeaths(g);
+  const unique = uniqueDeaths(g);
+  const properties = Object.keys(g.traits).length;
   return (
     <main className={reduced ? "reduce-motion" : ""}>
       <header className="topbar" inert={paused}>
@@ -282,8 +321,13 @@ export function App() {
             Attempts <b>{pad(g.attempts)}</b>
           </span>
           <span>
-            Board <b>{found}/{BOARD.length}</b>
+            Board <b>{unique}/{BOARD.length}</b>
           </span>
+          {properties ? (
+            <span>
+              Bodies <b>{properties}/{TRAIT_ORDER.length}</b>
+            </span>
+          ) : null}
           <span>
             Human <b>{g.board.laughing ? "provisionally" : "not yet"}</b>
           </span>
@@ -333,6 +377,11 @@ export function App() {
           ))}
         </div>
         {card ? <DeathCard death={card} /> : null}
+        {found && !card ? (
+          <div className="death-card discovery" role="status">
+            <PropertyNote trait={found} isNew />
+          </div>
+        ) : null}
         {dark ? (
           <div className="dark" role="status">
             {dark.map((l, i) => (

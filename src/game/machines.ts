@@ -211,6 +211,13 @@ export function checkHazards(g: Game, fall: number | null) {
     const lethal = p.lifted === "crane" ? CRANE_FALL : FALL_DEATH;
     if (fall >= lethal) return kill(g, "fall", { fall });
     p.lifted = null;
+    // The first time a spring gets you somewhere: a small, sincere celebration.
+    if (p.launched && fall > 0.5 && firstTime(g, "springLanded")) {
+      const rook = g.level.neighbours.find((n) => n.id === "rook");
+      if (rook && Math.abs(centerX(p) - rook.x) < 4 && Math.abs(bottom(p) - rook.y) < 0.5)
+        emit(g, { type: "speech", who: "rook", text: "did you just bounce up here off a dead you? that's going in the good notebook." });
+      else emit(g, { type: "speech", who: "you", text: "It works! I'm my own ladder. A bouncy one." });
+    }
     p.launched = false;
   }
   // Carried off the top of the sky.
