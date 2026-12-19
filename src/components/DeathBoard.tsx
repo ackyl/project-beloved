@@ -14,7 +14,7 @@ export function DeathBoard({ g, close }: { g: Game; close: () => void }) {
         <div>
           <h2 id="board-title">Death Board</h2>
           <p className="micro">
-            {found} of {BOARD.length} found · {g.attempts} attempts
+            {found} of {BOARD.length} found · {g.attempts} {g.attempts === 1 ? "attempt" : "attempts"}
             {g.carted ? ` · ${g.carted} carted away by Bas` : ""}
           </p>
         </div>

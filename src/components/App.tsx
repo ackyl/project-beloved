@@ -347,6 +347,7 @@ export function App() {
   if (portrait) {
     return (
       <main className="rotate-screen">
+        <img src="/art/beloved.svg" alt="" width="60" height="50" />
         <h1>Rotate to play</h1>
         <p>Turn your device to landscape.</p>
       </main>
@@ -359,33 +360,28 @@ export function App() {
   return (
     <main className={reduced ? "reduce-motion" : ""}>
       <header className="topbar" inert={paused}>
-        <h1 className="wordmark">
-          Project <span>Beloved</span>
-        </h1>
-        <p className="status" aria-live="polite">
-          <span>
-            Attempts <b>{pad(g.attempts)}</b>
-          </span>
-          <span>
-            Board <b>{unique}/{BOARD.length}</b>
-          </span>
-          {properties ? (
-            <span>
-              Bodies <b>{properties}/{TRAIT_ORDER.length}</b>
-            </span>
-          ) : null}
-          <span>
-            Human <b>{g.board.laughing ? "provisionally" : "not yet"}</b>
-          </span>
-          {g.twist === 1 ? (
-            <span className="warn">
-              Replicator <b>feedstock low</b>
-            </span>
-          ) : null}
-        </p>
+        <div className="identity">
+          <img width="42" height="35" src="/art/beloved.svg" alt="" />
+          <div>
+            <h1 className="wordmark" aria-label="Project Beloved">Beloved</h1>
+            <p className="status" aria-live="polite">
+              <span>Attempts <b>{pad(g.attempts)}</b></span>
+              {properties > 0 && <span className="properties">Bodies <b>{properties}/{TRAIT_ORDER.length}</b></span>}
+              <span className="human">Human <b>{g.board.laughing ? "provisionally" : "not yet"}</b></span>
+            </p>
+          </div>
+        </div>
+        {g.twist === 1 && <p className="warning" role="status">Replicator feedstock low</p>}
         <div className="top-actions">
-          <button className="board-btn" onClick={() => open("board")}>
-            Death Board <kbd>Tab</kbd>
+          <button
+            className="board-btn"
+            title="Death Board (Tab)"
+            aria-label={`Death Board, ${unique} of ${BOARD.length} discoveries`}
+            onClick={() => open("board")}
+          >
+            <span>Discoveries <b>{String(unique).padStart(2, "0")} / {BOARD.length}</b></span>
+            <span className="board-key">Death Board <kbd>Tab</kbd></span>
+            <span className="meter"><i style={{ width: (100 * unique / BOARD.length) + "%" }} /></span>
           </button>
           <button
             className="square"
@@ -454,7 +450,7 @@ export function App() {
           <li>
             <kbd>E</kbd> Use
           </li>
-          <li className="hint">↑ + Q to throw high · ↓ + Q to set down</li>
+          {carrying && <li className="hint">↑ + Q to throw high · ↓ + Q to set down</li>}
         </ul>
       </section>
       <TouchControls game={g} carrying={carrying} paused={paused} />
@@ -503,6 +499,9 @@ export function App() {
                 </button>
               </div>
               <p>The block holds its breath. The pigeons do not, but they are polite about it.</p>
+              <p className="micro">
+                Human {g.board.laughing ? "provisionally" : "not yet"} · Bodies {properties}/{TRAIT_ORDER.length}
+              </p>
               <p className="micro">
                 Motion: {reduced ? "reduced (system setting)" : "full"} · Progress saves in this browser.
               </p>

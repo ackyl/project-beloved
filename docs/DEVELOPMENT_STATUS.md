@@ -2,7 +2,16 @@
 
 ## Current build
 
-**v0.3, *Every Death Leaves a Tool*, is implemented** on branch `feature/every-death-leaves-a-tool` (December 19, 2026). It builds on the v0.2 slice (Chunks 0–4, verified November 23, 2026) and the later visual refresh, touch controls and first-visit guide.
+**v0.3, Every Death Leaves a Tool** now has a [solarpunk visual pass](VISUAL_DIRECTION.md). The authored level, all five body properties, simulation rules and version 2 saves are unchanged.
+
+### Solarpunk visual pass, December 19, 2026
+
+- Replaced the alloy walk-up and dusk skyline with a sunlit city panorama, garden loggia, shaded workshop, layered planting and solar hardware. The [asset notes](ART_SOURCES.md) record the sources. The six WebP images occupy about 2.3 MB on disk including the opening illustration.
+- Redrew the ceramic android and transformed bodies, updated machinery and added a Use pointer. Revised the guide, corner HUD, fonts, touch layout, board and cards. The current favicon is the sprouting helmet. The reference image informed the materials and composition. The playable map and the 25-discovery total come from the existing game.
+- Passed TypeScript, all 139 Vitest checks in nine files and the production build. Replaced the old procedural skyline test with coverage for panorama movement and coverage of the viewport at every map corner.
+- Checked the local production preview in Chromium with keyboard input at 1536 × 864 and emulated touch at 667 × 375. Opened the guide, walked to the service station, discovered Wound Too Tight, opened the Death Board, paused, resumed and reloaded with the spring and attempt count preserved. Checked the 375 × 667 portrait prompt and return to landscape. No failed requests or browser errors in these runs.
+- In development, inspected the roof, west street, workshop, market and scrapyard, including reduced motion. Checked the guide, action buttons and discovery card at 568 × 320. The simulation tick stayed fixed in portrait. Staged all five body types to inspect them together in the world and on the shelf. The [production screenshot](solarpunk-gameplay.png) uses a temporary test save.
+- Physical touch devices, Safari and Firefox were not checked. The full sequence through the twist was covered by the existing simulation tests and was not replayed end to end in the browser during this pass.
 
 ## Milestones
 
@@ -21,7 +30,7 @@
 
 **Landscape play.** Chromium touch emulation checked the rotate prompt at 375×667 and resumed the same game at 667×375 and 568×320. The simulation and keyboard commands stayed stopped in portrait, held movement cleared, and an open pause menu returned in landscape. Typecheck, all 138 tests, and the production build passed.
 
-The production build has the browser title **Project Beloved - Every Death is a Toll** and the existing inline SVG favicon. Typecheck, all 138 tests, and the build passed.
+Before the solarpunk pass, the production build had the browser title **Project Beloved - Every Death is a Toll** and the existing inline SVG favicon. Typecheck, all 138 tests, and the build passed.
 
 **v0.3 (December 19, 2026)**
 
@@ -61,7 +70,7 @@ These results are for the original v0.2 slice, before the later visual refresh a
 - **Bas's fetch** is all-or-nothing for stranded bodies, and *stranded* is a height heuristic (more than 4.6 tiles above anything to stand on), so a magnet staircase you can still climb may count.
 - **The bodies shelf** draws its sprites in a small canvas per card; there is no animation there.
 - **Sounds** for springs, magnets, sockets and discoveries are synthesized and were not listened to, only checked to run without errors.
-- **Branch, not deployed.** The work is committed on `feature/every-death-leaves-a-tool` and has not been merged or pushed.
+
 
 **v0.2**
 

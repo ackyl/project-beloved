@@ -17,17 +17,23 @@
   src: url("/fonts/space-mono-latin-400-normal.woff2");
 }
 
-/* Cool station hardware frames the warmer paper cards. */
+@font-face {
+  font-family: Pixelify;
+  src: url("/fonts/pixelify-sans-latin-600-normal.woff2");
+  font-weight: 600;
+}
+
 :root {
   color-scheme: dark;
-  --ink: #151d2a;
-  --surface: #1d283a;
-  --line: #3a4a5d;
-  --paper: #e4edf0;
-  --muted: #aab9c7;
-  --terracotta: #e2a273;
-  --teal: #a1d6d3;
-  --sun: #f4c77f;
+  --ink: #102d2c;
+  --surface: #173f3c;
+  --line: #52756a;
+  --paper: #fff4d7;
+  --muted: #c0d6c7;
+  --terracotta: #ffbc79;
+  --teal: #7ef3d7;
+  --sun: #ffca69;
+  --pixel: Pixelify, monospace;
   --mono: "Space Mono", monospace;
   font:
     16px Barlow,
@@ -80,39 +86,111 @@ main {
   color: var(--muted);
 }
 
+.rotate-screen img {
+  margin: 0 auto 1rem;
+}
+.rotate-screen h1 {
+  font: 600 32px var(--pixel);
+}
+
 .topbar {
-  flex: none;
+  position: absolute;
+  inset: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left));
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.identity,
+.top-actions,
+.legend,
+.prompt {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  gap: 12px;
+  color: var(--paper);
+  background: rgb(9 47 45 / 94%);
+  border: 2px solid #123735;
+  box-shadow: inset 0 0 0 1px #517164, 0 3px 0 rgb(30 40 33 / 30%);
+  border-radius: 5px;
+}
+.identity {
+  padding: 7px 14px 8px;
 }
 .wordmark {
-  font:
-    700 20px/1 Barlow,
-    sans-serif;
-  letter-spacing: 0.14em;
+  font: 600 22px/1 var(--pixel);
   text-transform: uppercase;
-}
-.wordmark span {
-  color: var(--terracotta);
+  letter-spacing: .08em;
 }
 .status {
   display: flex;
-  gap: 18px;
-  font: 13px var(--mono);
+  gap: 12px;
+  font: 12px Barlow, sans-serif;
   color: var(--muted);
+  margin-top: 2px;
 }
 .status b {
-  font-weight: 400;
-  color: var(--paper);
+  color: var(--teal);
+}
+.warning {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: #963e24;
+  padding: 5px 10px;
+  font-weight: 600;
 }
 .top-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 8px;
+  pointer-events: auto;
+  padding: 4px;
+  gap: 2px;
+}
+.top-actions .square {
+  border: 0;
+  background: transparent;
+  width: 42px;
+  height: 42px;
+}
+.top-actions button:hover {
+  background: #2c5a50;
+}
+.board-btn {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  text-align: left;
+  color: var(--paper);
+  font: 600 17px/1.2 var(--pixel);
+  text-transform: uppercase;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  padding: 4px 12px 5px 9px;
+}
+.board-btn b {
+  color: var(--sun);
+  margin-left: 6px;
+  font-weight: inherit;
+}
+.board-key {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  font: 600 13px Barlow, sans-serif;
+  text-transform: none;
+}
+.board-key kbd {
+  margin-left: 3px;
+}
+.meter {
+  height: 4px;
+  background: #41655c;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--teal);
 }
 .square {
   width: 38px;
@@ -146,7 +224,7 @@ main {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgb(20 17 15 / 0.6);
+  background: rgb(7 28 30 / 56%);
 }
 .dialog {
   width: min(420px, 100%);
@@ -155,8 +233,9 @@ main {
   display: grid;
   gap: 14px;
   padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 2px solid #92ab85;
+  border-radius: 5px;
+  box-shadow: 0 0 0 4px var(--ink), 0 12px 0 rgb(7 25 23 / .35);
   background: var(--surface);
   line-height: 1.45;
 }
@@ -166,7 +245,7 @@ main {
   justify-content: space-between;
 }
 .dialog h2 {
-  font-size: 22px;
+  font: 600 27px/1.15 var(--pixel);
 }
 .micro,
 .eyebrow {
@@ -200,27 +279,20 @@ main {
 
 .legend {
   position: absolute;
-  left: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: 14px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 6px 12px;
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  max-width: calc(100% - 32px);
-  border-radius: 6px;
+  gap: 18px;
   font-size: 13px;
-  color: var(--paper);
-  background: rgb(17 24 38 / 0.87);
+  white-space: nowrap;
 }
 .legend li {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.legend .hint {
-  color: var(--muted);
 }
 kbd {
   min-width: 22px;
@@ -234,39 +306,20 @@ kbd {
   background: var(--surface);
 }
 
-.board-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--ink);
-  font-weight: 600;
-}
-.board-btn:hover {
-  border-color: var(--muted);
-}
-
 .prompt {
   position: absolute;
   left: 50%;
-  top: 18px;
+  top: 82px;
   transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 6px 12px;
-  border-radius: 6px;
   font-weight: 600;
-  background: rgb(17 24 38 / 0.9);
+  color: #ffe690;
+  width: max-content;
 }
-
 .death-card {
   position: absolute;
   right: 16px;
-  top: 16px;
+  top: 86px;
   width: min(340px, calc(100% - 32px));
   display: grid;
   gap: 6px;
@@ -465,7 +518,7 @@ kbd {
 }
 .polaroids li.locked {
   color: var(--muted);
-  background: #2b364a;
+  background: #102f30;
 }
 .polaroids li.twist {
   outline: 3px solid var(--sun);
@@ -528,9 +581,7 @@ kbd {
   color: #4d7a9c;
 }
 
-.status .warn b {
-  color: #f08a6c;
-}
+.locked .num { color: #efbe86; }
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -554,6 +605,7 @@ kbd {
   align-items: center;
   gap: 14px;
   padding: 24px;
+  z-index: 1;
   background: #0d0b0a;
   text-align: center;
 }
@@ -611,9 +663,28 @@ kbd {
   gap: 0;
   padding: 0;
   overflow: hidden;
-  border-top: 2px solid var(--teal);
 }
 
+.welcome {
+  width: min(580px, 100%);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.cover {
+  width: 100%;
+  height: min(29dvh, 260px);
+  object-fit: cover;
+  object-position: 50% 40%;
+  border-bottom: 3px solid #ecba66;
+}
+.welcome .guide-content {
+  font-size: 18px;
+}
+.welcome strong {
+  color: var(--sun);
+}
+.welcome .guide-header h2 {
+  font-size: clamp(26px, 4vw, 38px);
+}
 .guide-header,
 .guide-content,
 .guide-footer {
@@ -718,64 +789,37 @@ kbd {
 
 @media (max-width: 719px), (pointer: coarse) and (hover: none) {
   .topbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 5px 10px;
-    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 7px
-      max(12px, env(safe-area-inset-left));
+    inset: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) auto max(8px, env(safe-area-inset-left));
   }
-
-  .wordmark {
-    font-size: clamp(14px, 4vw, 20px);
-    letter-spacing: 0.08em;
+  .identity {
+    gap: 7px;
+    padding: 4px 9px;
   }
-
-  .status {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    font-size: 11px;
+  .identity img {
+    width: 32px;
+    height: auto;
   }
-
-  .status span {
-    white-space: nowrap;
-  }
-
-  .top-actions {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 4px;
-  }
-
-  .top-actions .square,
+  .wordmark { font-size: 17px; }
+  .status { font-size: 11px; }
+  .top-actions { padding: 0; }
+  .top-actions .square { width: 44px; height: 44px; }
   .board-btn {
     min-height: 44px;
+    font-size: 14px;
+    padding: 7px 9px;
+    grid-template-columns: auto;
   }
-
-  .top-actions .square {
-    width: 44px;
-  }
-
-  .board-btn {
-    padding: 0 8px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
-  .board-btn kbd,
+  .human,
+  .properties,
+  .board-key,
   .legend,
   .prompt kbd {
     display: none;
   }
-
   .prompt {
-    top: 8px;
-    max-width: calc(100% - 24px);
-    width: max-content;
+    top: 61px;
     font-size: 13px;
   }
-
   .bubble {
     left: clamp(116px, var(--speaker-x, 50%), calc(100% - 116px));
     top: max(96px, var(--speaker-y, 50%));
@@ -788,19 +832,20 @@ kbd {
   }
 
   .touch-controls {
-    flex: none;
+    position: absolute;
+    inset: auto 0 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 8px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
       max(16px, env(safe-area-inset-left));
-    border-top: 1px solid var(--line);
-    background: var(--ink);
+    pointer-events: none;
     touch-action: none;
     user-select: none;
   }
 
+  .touch-actions, .dpad button { pointer-events: auto; touch-action: none; }
   .touch-actions {
     display: flex;
     gap: 8px;
@@ -809,7 +854,7 @@ kbd {
   .touch-actions button {
     width: clamp(62px, 19vw, 90px);
     min-height: 52px;
-    border: 1px solid #5c6e80;
+    border: 1px solid #98bca2;
     border-bottom-width: 3px;
     border-radius: 9px;
     background: var(--surface);
@@ -820,7 +865,7 @@ kbd {
 
   .touch-actions .touch-grab {
     color: #232230;
-    background: #e7ad78;
+    background: #ffca69;
     border-color: #b97e5d;
   }
 
@@ -847,10 +892,10 @@ kbd {
   }
 
   .dpad button {
-    border: 1px solid #61768a;
+    border: 1px solid #98bca2;
     border-bottom-width: 3px;
     border-radius: 8px;
-    background: #2a394c;
+    background: rgb(17 59 57 / 89%);
     color: var(--paper);
     font: 22px/1 var(--mono);
     -webkit-tap-highlight-color: transparent;
@@ -858,7 +903,7 @@ kbd {
 
   .dpad button[data-pressed="true"] {
     border-color: var(--teal);
-    background: #456579;
+    background: #387960;
     transform: translateY(1px);
   }
 
@@ -866,43 +911,87 @@ kbd {
   .dpad-left { grid-area: 2 / 1; }
   .dpad-down { grid-area: 2 / 2; }
   .dpad-right { grid-area: 2 / 3; }
-
-  @media (orientation: landscape) and (max-height: 440px) {
-    .touch-controls {
-      position: absolute;
-      inset: auto 0 0;
-      border: 0;
-      background: transparent;
-      pointer-events: none;
-    }
-
-    .touch-actions,
-    .dpad button {
-      pointer-events: auto;
-      touch-action: none;
-    }
-
-    .guide-header {
-      padding-block: 10px;
-    }
-  }
 }
 
-@media (orientation: landscape) and (min-width: 640px) and (max-height: 540px) {
-  .topbar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
+@media (max-width: 900px) {
+  .human, .board-key, .properties, .legend .hint { display: none; }
+}
 
-  .status,
-  .top-actions {
-    grid-row: 1;
+@media (max-height: 580px) {
+  .welcome {
+    width: min(850px, 100%);
+    grid-template-columns: 35% minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
+  .cover {
+    grid-row: 1 / 4;
+    height: 100%;
+    min-height: 0;
+    object-position: 80% center;
+    border: 0;
+  }
+  .guide-header, .guide-content, .guide-footer {
+    padding: 8px 16px;
+  }
+  .welcome .guide-content {
+    font-size: 15px;
+  }
+  .welcome .guide-header h2 { font-size: 24px; }
+  .death-card {
+    right: 10px;
+    top: 64px;
+    transform: none;
+    width: min(285px, 45vw);
+    font-size: 13px;
+    padding: 7px 10px;
+    gap: 2px;
+    max-height: calc(100dvh - 135px);
+    overflow: auto;
+  }
+  .death-card .log, .death-card .rook { font-size: 11px; }
+  .death-card:has(.property) .log, .death-card:has(.property) .rook { display: none; }
+  .death-card h2 { font-size: 17px; }
+  .death-card .property { padding: 3px; gap: 4px; }
+  .death-card .joke, .property-line { font-size: 12px; }
+  .property b { font-size: 14px; }
+  .property .body-sprite { width: 63px !important; height: auto !important; }
+  .legend { bottom: 6px; }
+}
 
-  .status {
-    grid-column: 2;
-  }
+@media (max-width: 510px) {
+  .identity img { display: none; }
+  .touch-actions button { width: 58px; }
+  .board-btn { font-size: 12px; padding-inline: 4px; }
+  .top-actions .square { width: 40px; }
+}
 
-  .top-actions {
-    grid-column: 3;
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 18px var(--pixel);
+  background: var(--ink);
+}
+
+/* Keep the first reaction clear of the discovery card on short screens. */
+@media (max-width: 810px) {
+  .viewport:has(.death-card) .bubble.you {
+    left: 26%;
+    width: min(220px, 44vw);
+    top: clamp(168px, var(--speaker-y), calc(100% - 90px));
+    font-size: 13px;
   }
+  .viewport:has(.death-card) .bubble.you::after {
+    left: 85%;
+  }
+}
+@media (max-height: 360px) {
+  .death-card {
+    top: 60px;
+    max-height: calc(100dvh - 168px);
+  }
+  .death-card .joke { line-height: 1.12; }
+  .property-line { line-height: 1.15; }
+  .death-card .property { margin-top: 1px; }
 }

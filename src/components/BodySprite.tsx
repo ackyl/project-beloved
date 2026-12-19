@@ -10,6 +10,7 @@ export function BodySprite({ trait, scale = 3, dim = false }: { trait: TraitId; 
   useEffect(() => {
     const c = ref.current?.getContext("2d");
     if (!c) return;
+    c.setTransform(2, 0, 0, 2, 0, 0);
     c.clearRect(0, 0, w, h);
     c.imageSmoothingEnabled = false;
     bodySprite(c, w / 2, h - 1, { trait, pose: "upright", attempt: 0, grounded: true, anchored: trait === "magnet" }, 0, true);
@@ -21,5 +22,5 @@ export function BodySprite({ trait, scale = 3, dim = false }: { trait: TraitId; 
       c.globalCompositeOperation = "source-over";
     }
   }, [trait, dim]);
-  return <canvas ref={ref} className="body-sprite" width={w} height={h} style={{ width: w * scale, height: h * scale }} aria-hidden="true" />;
+  return <canvas ref={ref} className="body-sprite" width={w * 2} height={h * 2} style={{ width: w * scale, height: h * scale }} aria-hidden="true" />;
 }

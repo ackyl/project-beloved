@@ -9,12 +9,13 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
   }, [showControls]);
 
   return (
-    <section className="dialog guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <section className={showControls ? "dialog guide" : "dialog guide welcome"} role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      {!showControls && <img className="cover" src="/art/first-question.webp" alt="A little ceramic android puzzling over a torn piece of paper in a rooftop garden." />}
       <header className="guide-header">
         <div>
-          <p className="eyebrow">Project Beloved</p>
+          {showControls && <p className="eyebrow">Project Beloved</p>}
           <h2 id="guide-title" ref={title} tabIndex={-1} data-dialog-focus>
-            {showControls ? "How to Play" : "The Premise"}
+            {showControls ? "How to Play" : "Project Beloved"}
           </h2>
         </div>
         <button className="guide-secondary" type="button" onClick={skip}>Skip</button>
@@ -47,11 +48,9 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
         </div>
       ) : (
         <div className="guide-content" key="premise" role="region" aria-label="Premise" tabIndex={0}>
-          <p>
-            An android wants to understand what it means to be human. It studies their habits, copies their behavior,
-            and eventually arrives at one unavoidable conclusion: humans die. Fortunately, it has an unlimited supply
-            of replacement bodies and absolutely no sense of self-preservation.
-          </p>
+          <p>A little android found a scrap of paper. It said <strong>“Only humans die.”</strong></p>
+          <p>It’s always wanted to be human. Luckily, the replicator can print a new body for every experiment.</p>
+          <p>The old ones tend to pile up.</p>
         </div>
       )}
       <footer className="guide-footer">
@@ -63,7 +62,7 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
           type="button"
           onClick={showControls ? play : () => setShowControls(true)}
         >
-          {showControls ? "Play" : "Next"}
+          {showControls ? "Play" : "How to play →"}
         </button>
       </footer>
     </section>

@@ -51,124 +51,132 @@ export function sprite(
     }
 }
 const androidColors: Record<string, string> = {
-  k: "#101626", // outline
-  d: "#222b43", // joints and faceplate
-  s: "#485d78", // shaded alloy
-  y: "#8ba7b4", // brushed alloy
-  w: "#e5f1ea", // ceramic shell
-  o: "#df884d", // hazard orange
-  t: "#ffca78",
-  c: "#429ba9", // lens housing
-  l: "#a8fff2", // powered optics
+  k: "#171926", d: "#34313a", s: "#99604a", y: "#f1be84",
+  w: "#fff1d1", h: "#fffef2", o: "#d77633", t: "#ffc759",
+  c: "#137b78", l: "#64ffda", g: "#9cce37", a: "#effc68",
 };
 
+// Draw the android on the finer art grid, including on the board and death cards.
 const helmet = [
-  "..kkkkkkkk...",
-  ".kwwwwyyyyk..",
-  "kwwywwyyyyyk.",
-  "koywdddddddk.",
-  "ktywddlclddk.",
-  "koywdkllllck.",
-  ".ksyydddddk..",
-  "..kkssyykk...",
+  "......kkkkkkkkkkkkkkkkkkkkk...",
+  "....kkhhhhhhhhhhhhhhhhhhhhhkk.",
+  "...khhhwwwwwwwwwwwwwwwwwwwwwhk",
+  "..khwwwwywwwwwwwwwwwwwwwwwwwwk",
+  ".kkkwwwywwwwwwwwwwwwwwwwwwwwwk",
+  "kkoookkywwwwwwwwwwwwwwwwwwwwwk",
+  "kocttckywwwwwwwwwwwwwwwwwwwwwk",
+  "kocclckywwwwwwwwwwwwwwwwwwwwwk",
+  "kocllckywwwwwwwwwwwwwwwwwwwwwk",
+  "kocccckywwwwwwwwwwwwwwwwwwwwwk",
+  "kkoookkywwwwwwwwwwwwwwwwwwwwyk",
+  ".kkkkysywwwwwwwwwwwwwwwwwwwwyk",
+  "..ksyyysyyyyyyyyyyyyyyyyyyyyk.",
+  "...kksssyyyyyyyyyyyyyyyyyykk..",
+  ".....kkkkkkkkkkkkkkkkkkkkk....",
+];
+const sprout = [
+  "...........ggggg",
+  "kaaaag...ggaaag.",
+  ".kgaaag.ggaagg..",
+  "..kggggkkaag....",
+  "......gkg.......",
+  ".......k........",
+  ".....kkokk......",
 ];
 const torso = [
-  ".kddkddk.",
-  "kywwwwsyk",
-  "kwwowwysk",
-  "kwyooyssk",
-  ".ksyyssk.",
-  ".kddkddk.",
+  "..kkkdddddkkk..",
+  ".koyyyyyyyyyok.",
+  "koywwwwwwwwwyok",
+  "kkwwwwwwcwcwwkk",
+  ".kywwwwwcccwwk.",
+  ".kywwwwwwcwwwk.",
+  ".kywwwwwwwwwyk.",
+  ".kywwwwwwwwwyk.",
+  ".kyyyyyyyyyyyk.",
+  ".kkkkkkcckkkkk.",
+  "..kdddkllkddk..",
+  "..kkkkkkkkkkk..",
 ];
-const nearArm = [
-  ".kk.",
-  "kwwk",
-  "kyyk",
-  ".kd.",
-  "kyyk",
-  "kssk",
-  ".kk.",
+const arm = [
+  "..kkkk..", ".kwhhwk.", "kywwwyyk", "kywwyyyk", ".koyyok.", "..kddk..",
+  "..kddk..", ".kwwwwk.", "kwwwwwwk", "kywwyyyk", ".kkkkkk.",
 ];
-const farArm = [
-  ".kk.",
-  "ksyk",
-  "kss.",
-  ".kd.",
-  ".ksk",
-  ".kk.",
+const leg = [
+  "kkwwwkk..", "koyyyok..", ".kdddk...", ".ksddk...", ".kwwwk...",
+  ".kywwkk..", "kywwwwwk.", "kyywwwwwk", "ksoyyyyyk", "kkkkkkkkk",
 ];
-const nearLeg = [
-  "kywk.",
-  "ksyk.",
-  ".kdk.",
-  ".kwk.",
-  ".kyyk",
-  ".kkkk",
-];
-const farLeg = [
-  "kssk.",
-  "kddk.",
-  ".kdk.",
-  ".ksk.",
-  ".kssk",
-  ".kkkk",
-];
-const ANDROID_HEIGHT = 20;
-
+const ANDROID_HEIGHT = 18;
 export type Pose = "idle" | "walk" | "air" | "climb";
+type Expression = "open" | "blink" | "joy" | "sleep";
+type Colors = Record<string, string>;
 
-function androidFrame(r: Rect, colors: Record<string, string>, pose: Pose, frame: number) {
-  const stride = pose === "walk" ? [0, 2, 0, -2][frame] : 0;
-  const reach = pose === "climb" ? (frame < 2 ? 2 : -2) : 0;
-  const tuck = pose === "air" ? 1 : 0;
-  const bob = Math.abs(stride) ? 1 : 0;
-  sprite(r, 0 - stride + tuck, -6 - Math.max(0, stride, -reach), farLeg, colors);
-  sprite(r, -5 + stride, -6 - Math.max(stride < 0 ? 1 : 0, reach, tuck), nearLeg, colors);
-  sprite(r, 4 + Math.sign(stride), -11 - Math.max(0, reach) - tuck, farArm, colors);
-  sprite(r, -4, -13 - bob, torso, colors);
-  sprite(r, -8 - Math.sign(stride), -12 - Math.max(0, -reach) - tuck, nearArm, colors);
-  sprite(r, -6, -ANDROID_HEIGHT - bob, helmet, colors);
+function face(r: Rect, colors: Colors, y: number, expression: Expression) {
+  sprite(r, -15, y, helmet, colors);
+  for (const x of [0, 9]) {
+    if (expression === "open") {
+      r(x, y + 5, 3, 5, colors.k);
+      r(x + 1, y + 4, 1, 7, colors.k);
+    } else {
+      const joy = expression === "joy";
+      r(x, y + (joy ? 5 : 8), 3, 2, colors.k);
+      if (expression !== "blink")
+        for (const dx of [-1, 3]) r(x + dx, y + 7, 1, 2, colors.k);
+    }
+  }
 }
 
-/** Feet stay anchored to the player box as limbs move through each pose. */
-export function android(
-  c: Brush,
-  x: number,
-  feetY: number,
-  left: boolean,
-  t: number,
-  pose: Pose,
-  reduced: boolean,
-) {
+function androidFrame(r: Rect, colors: Colors, pose: Pose, frame: number, expression: Expression) {
+  const stride = pose === "walk" ? [0, 4, 0, -4][frame] : 0;
+  const reach = pose === "climb" ? (frame < 2 ? 4 : -4) : 0;
+  const air = pose === "air";
+  const bob = stride || air ? 1 : 0;
+  const shaded = { ...colors, w: colors.y, y: colors.s };
+  sprite(r, 1 - stride + (air ? 4 : 0), -10 - Math.max(0, stride, -reach, air ? 6 : 0), leg, shaded);
+  sprite(r, -9 + stride - (air ? 2 : 0), -10 - Math.max(stride < 0 ? 2 : 0, reach, air ? 1 : 0), leg, colors);
+  if (air) {
+    for (const side of [-1, 1]) {
+      r(side * 11 - 6, -21, 12, 6, colors.k);
+      r(side * 11 - 4, -20, 8, 3, colors.y);
+      r(side * 17 - 3, -22, 7, 7, colors.k);
+      r(side * 17 - 2, -21, 5, 4, colors.w);
+    }
+  } else sprite(r, 6 + Math.sign(stride) * 2, -21 - Math.max(0, reach), arm, shaded);
+  sprite(r, -7, -22 - bob, torso, colors);
+  if (!air) sprite(r, -13 - Math.sign(stride) * 2, -21 - Math.max(0, -reach), arm, colors);
+  face(r, colors, -36 - bob, expression);
+  if (expression !== "sleep") sprite(r, -10 - bob, -42 - bob, sprout, colors);
+}
+
+export function android(c: Brush, x: number, feetY: number, left: boolean, t: number, pose: Pose, reduced: boolean) {
   c.save();
   c.translate(Math.round(x), Math.round(feetY));
-  if (left) c.scale(-1, 1);
-  androidFrame(brush(c), androidColors, pose, reduced && pose !== "walk" ? 0 : Math.floor(t / 6) % 4);
+  c.scale(left ? -0.5 : 0.5, 0.5);
+  const blink = !reduced && pose === "idle" && t % 206 >= 199;
+  androidFrame(brush(c), androidColors, pose, Math.floor(t / 6) % 4, pose === "air" ? "joy" : blink ? "blink" : "open");
   c.restore();
 }
 
 const flatArt = [
-  ".............kkkkk..",
-  ".....kkkk...kwwyyyk.",
-  "..kkkwwowkkkwwyddddk",
-  ".kssyyyooyskoywddddk",
-  "kyydkywwsskksyyddddk",
-  "kskdkksskkk.kssyyyk.",
-  "kkkkkkkk.....kkkkk..",
+  ".............kkkkkk.",
+  ".....kkkk...kwwwwwwk",
+  "..kkkwwcwkkkwwwkwkwk",
+  ".kwwkywwwyskcywwwwwk",
+  "kyydkywwsskkcywkwkwk",
+  "kskdkksskkk.kyyyyyyk",
+  "kkkkkkkk.....kkkkkk.",
 ];
 const cubeArt = [
   "kkkkkkkkkk",
-  "kwwyyyysyk",
-  "kwkdddddok",
-  "kwkdddddok",
-  "kyssssssyk",
-  "kyowyyssyk",
-  "kyssyyssyk",
-  "ksyssysykk",
-  "kksssskkk.",
-  "kkkkkkkk..",
+  "kwwyyyyyyk",
+  "kywwwwwwyk",
+  "kcwkwwkwyk",
+  "kcwwwwwwyk",
+  "kyyyyyyyyk",
+  "ksssddsssk",
+  "kyooyywyyk",
+  "kssssssssk",
+  "kkkkkkkkkk",
 ];
-const offVisor = { c: "#364458", l: "#364458" };
 const tints: Record<string, Record<string, string>> = {
   none: {},
   fried: { w: "#d59a55", y: "#a8652f", s: "#6b3b1f", o: "#7a4321", t: "#c98a4a" },
@@ -178,7 +186,7 @@ const tints: Record<string, Record<string, string>> = {
   rusty: { w: "#c0794f", y: "#94512f", s: "#6e3a26", o: "#8a4728" },
   leafy: { w: "#b9d6a3", y: "#7fa866", s: "#4f7444", o: "#5f8a4c" },
 };
-const corpseColors = (tint = "none") => ({ ...androidColors, ...offVisor, ...(tints[tint] ?? {}) });
+const corpseColors = (tint = "none") => ({ ...androidColors, ...(tints[tint] ?? {}) });
 
 export function corpse(c: Brush, x: number, feetY: number, pose: string, tint: string | undefined, facingLeft: boolean, override?: Record<string, string>) {
   const colors = override ? { ...corpseColors(tint), ...override } : corpseColors(tint);
@@ -188,11 +196,16 @@ export function corpse(c: Brush, x: number, feetY: number, pose: string, tint: s
   const r = brush(c);
   if (pose === "flat") sprite(r, -10, -7, flatArt, colors);
   else if (pose === "cube") sprite(r, -5, -10, cubeArt, colors);
-  else if (pose === "upside") {
-    c.scale(1, -1);
-    c.translate(0, ANDROID_HEIGHT);
-    androidFrame(r, colors, "idle", 0);
-  } else androidFrame(r, colors, "idle", 0);
+  else {
+    c.save();
+    c.scale(0.5, 0.5);
+    if (pose === "upside") {
+      c.scale(1, -1);
+      c.translate(0, ANDROID_HEIGHT * 2);
+    }
+    androidFrame(r, colors, "idle", 0, "sleep");
+    c.restore();
+  }
   if (tint === "leafy") {
     r(-2, pose === "flat" ? -12 : -21, 2, 3, "#6f9a5a");
     r(0, pose === "flat" ? -13 : -22, 3, 2, "#8fbf6a");
@@ -202,7 +215,7 @@ export function corpse(c: Brush, x: number, feetY: number, pose: string, tint: s
 
 /** The android drawn only from the feet up to `fraction` of its height: the replicator printing it. */
 export function printing(c: Brush, x: number, feetY: number, fraction: number) {
-  const h = Math.round(ANDROID_HEIGHT * Math.max(0, Math.min(1, fraction)));
+  const h = Math.round((ANDROID_HEIGHT + 3) * Math.max(0, Math.min(1, fraction)));
   c.save();
   c.beginPath();
   c.rect(Math.round(x) - 11, Math.round(feetY) - h, 22, h);
@@ -220,51 +233,35 @@ const traitTints: Record<string, Record<string, string>> = {
   charged: { w: "#ecfdff", y: "#8fe3ff", s: "#3e86b0", o: "#ffe37a", t: "#ffe37a", d: "#1d3f63" },
 };
 
-// Brass coil rings under the helmet: a spring before anything else.
-const coil = [
-  "..kkkkkkkk...",
-  ".kttttttttk..",
-  "..kooooook...",
-  ".kttttttttk..",
-  "..kooooook...",
-  ".kkkkk.kkkk..",
-];
-const springTop = [
-  "..kkkkkkkk...",
-  ".kwwwwyyyyk..",
-  "kwwywwyyyyyk.",
-  "koywdddddddk.",
-  "kkywddcccddkk",
-  "kokwdkcccdkok",
-  ".kkssyyyyskk.",
-  "..kkkkkkkkk..",
-];
-
-function springBody(c: Brush, colors: Record<string, string>, squash: number) {
+function springBody(c: Brush, colors: Colors, squash: number) {
+  c.scale(0.5, 0.5);
   const r = brush(c);
-  // The coil compresses when something bounces off it, then springs back.
-  const press = Math.round(squash * 3);
-  for (let i = 0; i < coil.length; i++) {
-    const row = coil[i];
-    const y = -6 + Math.round(i * (1 - press / 8));
-    sprite(r, -6, y, [row], colors);
+  const press = Math.round(squash * 6);
+  for (const x of [-11, 3]) {
+    for (let i = 0; i < 3; i++) {
+      const y = -14 + press + Math.round(i * (4 - press / 3));
+      r(x + 1, y, 7, 5, colors.k);
+      r(x, y, 10, 3, colors.k);
+      r(x + 1, y + 1, 7, 1, colors.t);
+      r(x + 2, y + 2, 3, 1, colors.h);
+      r(x + 5, y + 3, 2, 1, colors.y);
+    }
   }
-  sprite(r, -6, -14 + press, springTop, colors);
+  r(-14, -4, 28, 4, colors.k);
+  r(-12, -3, 24, 2, colors.w);
+  face(r, colors, -29 + press, "open");
 }
 
-function flatBody(r: Rect, colors: Record<string, string>) {
-  // 38 x 5: a steamrolled android, helmet at one end and boots at the other.
+function flatBody(r: Rect, colors: Colors) {
   r(-19, -5, 38, 5, colors.k);
   r(-18, -4, 36, 3, colors.w);
   r(-18, -2, 36, 1, colors.y);
-  r(-18, -4, 7, 3, colors.y); // helmet
-  r(-17, -3, 5, 1, colors.d); // visor
-  r(-16, -3, 2, 1, colors.c);
-  r(-10, -4, 1, 3, colors.k); // neck seam
-  for (const x of [-6, 2, 9]) r(x, -4, 1, 3, colors.s); // pressed creases
-  r(-4, -4, 3, 1, colors.o); // hazard stripe
-  r(4, -1, 6, 1, colors.s); // an arm, very flat
-  r(14, -4, 4, 3, colors.d); // boots
+  r(-19, -6, 10, 6, colors.k);
+  r(-18, -5, 8, 4, colors.w);
+  for (const x of [-16, -13]) r(x, -4, 1, 2, colors.k);
+  for (const x of [-7, 2, 9]) r(x, -4, 1, 3, colors.s);
+  r(-4, -4, 3, 2, colors.c);
+  r(14, -4, 4, 3, colors.d);
   r(14, -2, 4, 1, colors.k);
 }
 
@@ -274,13 +271,13 @@ const balloonMask = [
   "...kwwwwwwwwyyk...",
   "..kwwwwwwwwwwyyk..",
   ".kwwwwwwwwwwwwyyk.",
-  ".kwwdddddddddwyyk.",
-  "kwwdddcllcddddwyyk",
-  "kwwddcllllcdddwyyk",
-  "kwwwdddddddddwwyyk",
+  ".kwwwwwwwwwwwwyyk.",
+  "kwwwwwkwwwwkwwwyyk",
+  "kwwwwwkwwwwkwwwyyk",
+  "kwwwwwkwwwwkwwwyyk",
   "kwwwwwwwwwwwwwwyyk",
-  "kwwwowwwwwwwwwyysk",
-  "kkwwoowwwwwwwyysk.",
+  "kwwwwwwwwwwwwwyysk",
+  "kkwwwwwccwwwwyysk.",
   ".kwwwwwwwwwwyyssk.",
   ".kkywwwwwwwyysskk.",
   "..kkyyyyyyyssskk..",

@@ -44,7 +44,10 @@ src/
     level/block.ts     the authored block: tiles, props, decor, zones, machines, neighbours
   platform/guide.ts  first-visit guide preference
   rendering/
-    drawWorld.ts       camera, parallax, tiles, decor, machines, neighbours, bodies, effects
+    art.ts             local WebP sources, atlas coordinates and sprite drawing
+    scenery.ts         panorama, cached architecture, tiles and gardens
+    drawWorld.ts       camera, animated decor, machines, neighbours, bodies, effects
+    neighbours.ts      pixel portraits and clothing for the four residents
     pixels.ts          brush, sprite, glow, android, corpse poses and tints, printing
   styles/main.css
   tests/
@@ -88,7 +91,8 @@ Keyboard and touch feed the same movement and action commands. The right D-pad s
 
 - Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), audio muted by default, and Esc to pause from anywhere.
 - Death cards are announced through a polite live region.
-- Device-pixel-ratio-aware canvas sizing. The world redraws every frame while the DOM updates only on events.
+- GameCanvas decodes the five world images before starting the loop. Each tile spans 16 logical pixels, drawn at twice that resolution for art and scaled to the viewport with CSS pixelated rendering. The camera shows 304 logical pixels vertically on desktop and 238 on short screens, with a width cap of 730.
+- Scenery composes the block into a transparent 3584 × 1056 canvas once per scene. The panorama scrolls behind it. The renderer draws interactive objects, moving machines, bodies and effects each frame. The DOM positions dialogue using the shared logical camera coordinates. The separate guide illustration never appears on the gameplay canvas.
 - Development builds expose the live game as `window.__beloved` for console inspection. Production builds do not.
 
 ## Verification

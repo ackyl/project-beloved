@@ -16,7 +16,7 @@ A cheerful maintenance android finds a torn scrap of paper that reads **"ONLY HU
 1. **Dying is the verb, and it's funny.** Each new way to die is a small discovery. It earns a card on the Death Board and a line in the android's research log, for example: *"Attempt 37: still not human. Learned: pigeons are a community."*
 2. **Your past is physical, and useful.** Every body stays. You can grab it, throw it, stack it, or use it as a doorstop, a counterweight or a ladder. Some deaths leave a body with a property (springy, flat, charged, magnetized, inflated) that changes what it can do anywhere in the block. Death is a way of making tools, and some deaths are only reachable with the tools earlier deaths made.
 3. **A neighbourhood that notices.** Four residents react to your deaths, remember them and slowly change how they treat you. The twist is built from what they have been quietly doing.
-4. **Dumpster-cozy, never grim.** The setting is a sun-bleached slum with solar panels, laundry lines, rooftop gardens, rust and patched tarps. There is no neon and no gore. Deaths are sparks, loose bolts, a comic sound and a stiff pose.
+4. **Solarpunk optimism.** The block is a sunlit vertical neighborhood of garden terraces, workshops and improvised repairs. The residents grow food, collect rainwater and reuse broken machines. The android takes reuse to an absurd extreme. Keep deaths light with sparks, loose bolts, a comic sound and a stiff pose.
 5. **Endless by design.** There is no fail state. Completing the Death Board is the long goal. The twist lands partway through, and play continues afterwards.
 
 **Tone guardrail**

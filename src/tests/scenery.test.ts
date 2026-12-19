@@ -1,30 +1,27 @@
 import { expect, it } from "vitest";
-import { city } from "../rendering/scenery";
-import type { Brush } from "../rendering/pixels";
+import { panorama, T } from "../rendering/scenery";
+import { buildBlock } from "../game/level/block";
 
-it("keeps skyline window lights attached to their floors as the camera moves", () => {
-  const gradient = { addColorStop() {} };
-  const c = {
-    createLinearGradient: () => gradient,
-    createRadialGradient: () => gradient,
-    fillRect() {},
-  } as unknown as Brush;
-  const w = 400;
-  const h = 300;
-  const windows = (camX: number, camY: number, dx: number, dy: number) => {
-    const lamps: string[] = [];
-    city(c, (x, y, width, height, color) => {
-      if (width !== 3 || height !== 3 || !["#678998", "#ae938f", "#586e86"].includes(color)) return;
-      const worldX = x + dx;
-      const worldY = y + dy;
-      if (worldX > 20 && worldX < w - 20 && worldY > 20 && worldY < h - 20) {
-        lamps.push(`${worldX},${worldY}:${color}`);
+const block = buildBlock();
+
+it("keeps the panorama behind the viewport at all four map edges", () => {
+  for (const [w, h] of [[540, 304], [730, 210], [315, 304], [424, 238]]) {
+    for (const x of [0, block.w * T - w]) {
+      for (const y of [0, block.h * T - h]) {
+        const sky = panorama(w, h, x, y, block);
+        expect(sky.x).toBeLessThanOrEqual(0);
+        expect(sky.y).toBeLessThanOrEqual(0);
+        expect(sky.x + sky.width).toBeGreaterThanOrEqual(w);
+        expect(sky.y + sky.height).toBeGreaterThanOrEqual(h);
       }
-    }, w, h, camX, camY);
-    return lamps.sort();
-  };
-  const stationary = windows(0, 0, 0, 0);
-  expect(stationary.length).toBeGreaterThan(10);
-  // This layer moves 0.26 horizontally and 0.32 vertically per camera pixel.
-  expect(windows(25, 25, 7, 8)).toEqual(stationary);
+    }
+  }
+});
+
+it("moves the entire skyline together more slowly than the street", () => {
+  const start = panorama(540, 304, 0, 0, block);
+  const moved = panorama(540, 304, 100, 100, block);
+  expect(start.x - moved.x).toBe(17);
+  expect(start.y - moved.y).toBeGreaterThan(0);
+  expect(start.y - moved.y).toBeLessThan(100);
 });
