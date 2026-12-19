@@ -1,8 +1,8 @@
-# Project Beloved — development status
+# Project Beloved — Development status
 
-**The v0.2 slice is complete (Chunks 0–4).** Verified on November 23, 2026.
+## Current build
 
-The previous game, *Below, Beloved* (a mining and care vertical slice), was completed and verified at commit `ca6f8c1`. Its code, tests, art and verification log remain in git history.
+**The v0.2 slice is complete (Chunks 0–4).** Verified on November 23, 2026. Later commits added the sci-fi visual refresh, touch controls, and the first-visit guide.
 
 ## Milestones
 
@@ -15,6 +15,8 @@ The previous game, *Below, Beloved* (a mining and care vertical slice), was comp
 | 4. Twist, save and feel | Feedstock low, the dark rebuild, permanent mismatched parts, Rook's paper, #21 Died Laughing, the rooftop party, local save with validation, Start over, and sound cues | Typecheck, 94 tests and build passed. Played through the twist in the browser and checked the production build. |
 
 ## Verification
+
+These results are for the original v0.2 slice, before the later visual refresh and mobile controls.
 
 | Check | Result |
 | --- | --- |
@@ -36,3 +38,7 @@ The previous game, *Below, Beloved* (a mining and care vertical slice), was comp
 - **Speech bubbles** follow neighbours but can overlap each other or the death card when several people talk at once.
 - **No physical devices.** Phones and tablets were not tested, and neither were Firefox or Safari.
 - **The Chunk 3 commit (`d9c02ee`) has the vending machine missing its E interaction.** The Chunk 4 commit fixes it.
+
+## Earlier work
+
+The previous game, *Below, Beloved* (a mining and care vertical slice), was completed and verified at commit `ca6f8c1`. Its code, tests, art and verification log remain in git history.

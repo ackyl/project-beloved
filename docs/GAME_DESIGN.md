@@ -1,14 +1,16 @@
-# PROJECT BELOVED — GAME DESIGN
+# Project Beloved — Game design
+
+## Concept
 
 **Status:** v0.2 slice implemented (Chunks 0–4). It replaces the v0.1 mining slice *Below, Beloved*, which remains in git history at `ca6f8c1`.
 **Genre:** 2D side-view sandbox platformer. Absurdist comedy with a heartwarming core.
 **Platform:** Desktop and mobile browsers with keyboard or touch controls.
 
-## Logline
-
 A cheerful maintenance android finds a torn scrap of paper that reads **"ONLY HUMANS DIE."** It wants to be human, so it does the logical thing: it dies. Its replicator pod disagrees, and every time it prints a fresh copy. The old body stays exactly where it fell, stiff as a board. The neighbours have opinions.
 
-## Pillars
+## Design pillars
+
+**Pillars**
 
 1. **Dying is the verb, and it's funny.** Each new way to die is a small discovery. It earns a card on the Death Board and a line in the android's research log, for example: *"Attempt 37: still not human. Learned: pigeons are a community."*
 2. **Your past is physical.** Every body stays. You can grab it, throw it, stack it, or use it as a doorstop, a counterweight or a ladder. Some deaths are only reachable by standing on your previous selves.
@@ -16,11 +18,17 @@ A cheerful maintenance android finds a torn scrap of paper that reads **"ONLY HU
 4. **Dumpster-cozy, never grim.** The setting is a sun-bleached slum with solar panels, laundry lines, rooftop gardens, rust and patched tarps. There is no neon and no gore. Deaths are sparks, loose bolts, a comic sound and a stiff pose.
 5. **Endless by design.** There is no fail state. Completing the Death Board is the long goal. The twist lands partway through, and play continues afterwards.
 
-## Tone guardrail
+**Tone guardrail**
 
 Deaths are slapstick, environmental and specific to this city: trams, compactors, pigeons, fryers, solar mirrors. They never imitate real-world self-harm methods, such as ropes, pills or blades. The joke is always the android's sincere, wrong-headed science. The neighbours' warmth carries the emotional weight.
 
-## The slice: one block
+## Core loop
+
+Explore the block, try a new stunt, respawn at the replicator, and check the Death Board for hints. Use old bodies to reach new setups and talk to neighbours as their reactions change.
+
+## Playable scope
+
+**The slice: one block**
 
 A small playable area, about 4–5 screens wide and 3 screens tall. The level is a hand-authored tilemap, not procedural, so that the death setups can be designed.
 
@@ -30,7 +38,7 @@ A small playable area, about 4–5 screens wide and 3 screens tall. The level is
 | **The Street** | Auntie Pell's noodle cart, a tipsy vending machine, a market power strip, a tram line with a stop, laundry lines strung between buildings, and a canal grate. |
 | **The Scrapyard** | Bas's yard, with a magnet crane, a trash compactor and the solar mirror array. |
 
-## Neighbours
+**Neighbours**
 
 | Name | Who | Role in play | Role in the twist |
 | --- | --- | --- | --- |
@@ -41,7 +49,7 @@ A small playable area, about 4–5 screens wide and 3 screens tall. The level is
 
 Their lines are short and state-driven. They change with the attempt count, specific deaths and twist progress. There are no dialogue trees.
 
-## The twist (implemented as drafted; open to revision)
+**The twist (implemented as drafted; open to revision)**
 
 **Setup, which runs throughout the game:**
 - Bas keeps carting old bodies away.
@@ -60,7 +68,11 @@ Their lines are short and state-driven. They change with the attempt count, spec
 
 **After the twist:** play continues. The replicator runs on community scrap now. The remaining deaths are still there to find, and the neighbours' lines shift to fond, teasing ones.
 
-## Out of scope for this slice
+## Presentation
+
+[Visual direction](VISUAL_DIRECTION.md) covers the art, interface, and audio.
+
+## Out of scope
 
 Combat, enemies, health bars, timers or any fail state, procedural levels, dialogue trees, crafting trees, multiple districts, online features and accounts.
 

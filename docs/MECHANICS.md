@@ -1,8 +1,14 @@
-# PROJECT BELOVED — MECHANICS
+# Project Beloved — Mechanics
+
+## Overview
 
 **Status:** Intended rules for v0.2. Numbers are starting tunables. Keep them in `src/game/balance.ts` and record any changes after implementation.
 
-## Movement and interaction
+Explore the block, discover deaths, and return from the replicator. Old bodies stay in the world and the Death Board records discoveries.
+
+## Controls and interaction
+
+**Movement and interaction**
 
 - Side-view platformer with gravity. Walk, jump (with about 0.1 s of coyote time and a jump buffer), climb ladders, and drop through one-way platforms by pressing down.
 - **Grab (Q):** pick up the nearest prop or body in front of you (or under your feet), carry it above your head, then throw it or set it down. Grab again to throw forward. Use Up + Q to throw high or Down + Q to set it down at your feet. Throws follow deterministic arcs.
@@ -14,7 +20,7 @@
 - When two opposing directions are held, the most recently pressed one wins. Releasing it resumes the other.
 - **Ladders:** press Up beside a ladder or Down at its top to climb. The top of a ladder works as a one-way platform. Release Up or Down and press Left or Right to let go.
 
-### Implemented tunables (Chunk 1)
+**Implemented tunables (Chunk 1)**
 
 | Value | Setting |
 | --- | --- |
@@ -27,7 +33,13 @@
 | Props | crate 0.7 × 0.7, pot 0.55 × 0.55, tire 0.7 × 0.45 |
 | Throws | forward 10 tiles/s out and 7 up, plus half your walking speed. High throw: 3 out and 15 up. |
 
-## Death and replication
+**Interactions (E)**
+
+E uses the nearest thing within about 1.4 tiles: the vending machine, power strip, planter, washing line, compactor button, the Death Board corkboard, or a neighbour. A prompt at the top of the screen names it. With Pell's crumbs and nothing else in reach, E scatters them.
+
+## Game systems
+
+**Death and replication**
 
 1. A hazard fires a typed **death event** (`{ cause, context }`). The context includes things like what you were holding, fall height, wetness and which neighbours can see you.
 2. The android freezes in its current pose, and sparks and bolts pop out. The live player becomes a **Corpse** entity.
@@ -36,14 +48,14 @@
 
 Every death increments the attempt counter shown in the top bar.
 
-## Corpses
+**Corpses**
 
 - A corpse is a rigid, axis-aligned body with gravity and friction. It can be stacked, grabbed and thrown, stood on, and pressed onto buttons or pressure plates.
 - Bodies don't rotate in the physics. Each corpse keeps one of a few stiff pose sprites (upright, flat or upside-down) that matches how it died, and the pose sets its collision box.
 - There is a cap of about 40 corpses. When it's reached, Bas wheels the oldest away in a cart. This is visible and comic, and it sets up the twist.
 - Corpses persist across sessions through local save.
 
-## The Death Board (authored list)
+**The Death Board (authored list)**
 
 - Deaths are a hand-written registry (`src/game/data/deaths.ts`). Each entry has an id, a name, a joke line, the android's "learned" log line, Rook's hint, a star rating and a **trigger predicate** over the death event. The first match wins, and specific combinations are checked before the general causes they refine.
 - A death is awarded once. Later repeats only add to its repeat count. A death that matches nothing still counts as an attempt, and Rook says it doesn't count.
@@ -65,7 +77,7 @@ Every death increments the attempt counter shown in the top bar.
 | 11 | **Crushed by Kindness** | Leave a crate at Pell's cart while you're near her. She gives you all of her bowls. | |
 | 12 | **Pigeon Rapture** | Get crumbs from Pell, scatter them outdoors with E and don't move for 1.5 s. Moving scares them off. They can't reach you indoors. | |
 | 13 | **Clothesline Express** | E at the washing line's end by the roof's west parapet. You zip down into the tram stop sign. | |
-| 14 | **Self-Inflicted** | A body landing on you at 11 tiles/s or more, for example one you threw straight up with W | ✓ |
+| 14 | **Self-Inflicted** | A body landing on you at 11 tiles/s or more, for example one you threw straight up with Up + Q | ✓ |
 | 15 | **Two for One** | Be compacted while carrying an old body | ✓ |
 | 16 | **Stairway to Heaven** | Reach up into the power line over the street. It's out of reach from every ledge. A tower of four upright bodies on the dumpster lid does it. Falling past it from above doesn't count, and neither do the pigeons. | ✓ |
 | 17 | **Group Hug** | Three bodies land on you within half a second | ✓ |
@@ -74,11 +86,9 @@ Every death increments the attempt counter shown in the top bar.
 | 20 | **Tried Being a Plant** *(secret)* | E at Juniper's planter. You stay put until she waters you. | |
 | 21 | **Died Laughing** *(twist)* | Read the paper Rook pins to the Death Board after the twist. Not an attempt. | |
 
-## Interactions (E)
+## Progression and outcomes
 
-E uses the nearest thing within about 1.4 tiles: the vending machine, power strip, planter, washing line, compactor button, the Death Board corkboard, or a neighbour. A prompt at the top of the screen names it. With Pell's crumbs and nothing else in reach, E scatters them.
-
-## The twist
+**The twist**
 
 1. After **12 unique deaths**, the replicator runs low on feedstock. The top bar warns, a red light blinks on the pod, and Bas says so.
 2. The next death has no ding. The screen goes dark for 7 s while the neighbours' voices rebuild the android from their own things. Pell gives a pot-lid cheek, Rook a toy arm, Juniper a sprouting shoulder. These parts stay on every copy afterwards.
@@ -86,7 +96,7 @@ E uses the nearest thing within about 1.4 tiles: the vending machine, power stri
 
 Saving during the dark resumes as "feedstock low", so the twist is never skipped.
 
-## Saving
+**Saving**
 
 Progress saves in the browser: the attempt count, the board, every body and prop, talk counts, crumbs and twist state. It saves on each death, respawn and twist step, every 5 s, and when the page is hidden or closed. **Start over…** in the pause menu erases it after a confirmation.
 
@@ -96,3 +106,7 @@ Progress saves in the browser: the attempt count, the board, every body and prop
 - A corpse or prop can never end up inside a solid tile. If an overlap occurs, it is pushed out upward.
 - If the player dies while holding something, the held object drops where it is.
 - The simulation pauses during menus, while the tab is hidden and while the window is unfocused. Long frames are clamped on resume.
+
+## Source reference
+
+The simulation rules are in [src/game/](../src/game/). The [death registry](../src/game/data/deaths.ts) defines the board entries and their trigger conditions.
