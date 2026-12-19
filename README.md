@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Open the local URL printed by Vite. Play in landscape. Turning a device to portrait pauses play and shows a rotate prompt. Rotate back to continue.
 
 ## How to play
 

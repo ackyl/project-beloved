@@ -38,6 +38,7 @@ const moveKeys: Record<string, Direction> = {
   ArrowDown: "down",
 };
 const CARD_MS = 4800;
+const orientation = window.matchMedia("(orientation: portrait)");
 
 type Modal = "welcome" | "guide" | "pause" | "board" | "paper" | "restart" | null;
 
@@ -62,6 +63,7 @@ export function App() {
     [carrying, setCarrying] = useState(g.player.holding !== null),
     [bubbles, setBubbles] = useState<Bubble[]>([]),
     [, setRevision] = useState(0),
+    [portrait, setPortrait] = useState(orientation.matches),
     [reduced, setReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const dialog = useRef<HTMLDivElement>(null),
     returnFocus = useRef<HTMLElement | null>(null),
@@ -69,9 +71,16 @@ export function App() {
     foundTimer = useRef(0),
     bubbleKey = useRef(0),
     bubbleLayer = useRef<HTMLDivElement>(null);
-  const paused = modal !== null;
+  const paused = portrait || modal !== null;
   // Development builds expose the live game for inspection in the console.
   if (import.meta.env.DEV) (window as unknown as { __beloved: GameState }).__beloved = g;
+
+  useEffect(() => {
+    const rotate = () => setPortrait(orientation.matches);
+    orientation.addEventListener("change", rotate);
+    rotate();
+    return () => orientation.removeEventListener("change", rotate);
+  }, []);
 
   // Save on meaningful events (see handle), every few seconds, and on leaving.
   useEffect(() => {
@@ -117,6 +126,7 @@ export function App() {
   };
 
   useEffect(() => {
+    if (portrait) return;
     if (modal) {
       if (modal === "welcome") rememberGuide(storage());
       dialog.current?.querySelector<HTMLElement>("[data-dialog-focus], button")?.focus({ preventScroll: true });
@@ -124,10 +134,11 @@ export function App() {
     }
     returnFocus.current?.focus({ preventScroll: true });
     returnFocus.current = null;
-  }, [modal]);
+  }, [modal, portrait]);
 
   useEffect(() => {
     command(g, { type: "clear" });
+    if (portrait) return;
     const key = (e: KeyboardEvent) => {
       const down = e.type === "keydown";
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -164,26 +175,27 @@ export function App() {
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", key);
     };
-  }, [g, modal]);
+  }, [g, modal, portrait]);
 
   useEffect(() => {
     const q = matchMedia("(prefers-reduced-motion: reduce)"),
       pref = () => setReduced(q.matches),
       active = () => {
-        if (document.hidden || !document.hasFocus()) sound.silence();
+        if (portrait || document.hidden || !document.hasFocus()) sound.silence();
         else sound.wake();
       };
     q.addEventListener("change", pref);
     window.addEventListener("blur", active);
     window.addEventListener("focus", active);
     document.addEventListener("visibilitychange", active);
+    active();
     return () => {
       q.removeEventListener("change", pref);
       window.removeEventListener("blur", active);
       window.removeEventListener("focus", active);
       document.removeEventListener("visibilitychange", active);
     };
-  }, [sound]);
+  }, [sound, portrait]);
 
   useEffect(
     () => () => {
@@ -310,6 +322,14 @@ export function App() {
 
   const unique = uniqueDeaths(g);
   const properties = Object.keys(g.traits).length;
+  if (portrait) {
+    return (
+      <main className="rotate-screen">
+        <h1>Rotate to play</h1>
+        <p>Turn your device to landscape.</p>
+      </main>
+    );
+  }
   return (
     <main className={reduced ? "reduce-motion" : ""}>
       <header className="topbar" inert={paused}>

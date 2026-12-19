@@ -17,6 +17,8 @@
 
 ## Verification
 
+**Landscape play.** Chromium touch emulation checked the rotate prompt at 375×667 and resumed the same game at 667×375 and 568×320. The simulation and keyboard commands stayed stopped in portrait, held movement cleared, and an open pause menu returned in landscape. Typecheck, all 138 tests, and the production build passed.
+
 The production build has the browser title **Project Beloved - Every Death is a Toll** and the existing inline SVG favicon. Typecheck, all 138 tests, and the build passed.
 
 **v0.3 (December 19, 2026)**

@@ -15,6 +15,7 @@
 
 ## Project constraints
 
+- Keep gameplay landscape-only. In portrait, show a rotate prompt and pause the current game until landscape returns.
 - React, TypeScript, Vite, Vitest, and a Canvas 2D world with a React shell. Keep the browser build self-contained.
 - Protect the authored block, deterministic movement and stacking, and versioned local saves. Keep deaths slapstick and specific to the city as described in the game design.
 
@@ -29,7 +30,7 @@ Run `npm run typecheck`, `npm run test`, and `npm run build` for gameplay or imp
 
 ## Definition of done
 
-A player can explore the block, discover and collect deaths, stack old bodies, reach the twist, and resume from a local save. Check desktop keyboard and narrow-screen touch play for affected changes.
+A player can explore the block, discover and collect deaths, stack old bodies, reach the twist, and resume from a local save. Check desktop keyboard and landscape touch play for affected changes.
 
 ## Deployment
 
