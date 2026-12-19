@@ -13,13 +13,13 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Play in landscape. Turning a device to portrait pauses play and shows a rotate prompt. Rotate back to continue.
+Open the local URL printed by Vite and choose **Start** from the main menu. Start continues your saved game when one is available. Play in landscape. Turning a device to portrait pauses play and shows a rotate prompt. Rotate back to continue.
 
 ## How to play
 
 The v0.3 slice is playable end to end. Search one city block for 25 authored deaths. Some deaths leave a body with a physical property, and every body with that property behaves the same way anywhere: spring-loaded bodies bounce things, flattened bodies bridge and glide, charged bodies run machines from energy sockets, magnetized bodies stick to scrap metal, and inflated bodies float and ride updrafts. Carry, throw, stack and combine them to reach new places, and check the Death Board for hints from Rook and the properties you have found. Four neighbours react as the story develops.
 
-The two-page intro opens once per browser and can be reopened from Pause. Audio starts muted. Progress saves in the browser. **Start over…** in the pause menu erases it after confirmation.
+The main menu covers the basic controls. A longer guide is available from Pause. Audio starts muted. Progress saves in the browser. **Start over…** in the pause menu erases it after confirmation.
 
 ## Controls
 

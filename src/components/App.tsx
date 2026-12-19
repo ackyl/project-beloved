@@ -14,7 +14,6 @@ import type { LastDeath } from "../game/state";
 import { Sound } from "../game/sound";
 import { TouchControls } from "./TouchControls";
 import { HowToPlay } from "./HowToPlay";
-import { hasSeenGuide, rememberGuide } from "../platform/guide";
 import { GameCanvas } from "./GameCanvas";
 import { Icon } from "./Icon";
 import { DeathCard, PropertyNote } from "./DeathCard";
@@ -26,6 +25,7 @@ import { NEIGHBOURS } from "../game/data/neighbours";
 import { view } from "../rendering/drawWorld";
 import { T } from "../rendering/scenery";
 import { centerX } from "../game/physics";
+import "../styles/menu.css";
 
 type Bubble = { key: number; who: string; text: string; until: number };
 const BUBBLE_MS = 3800;
@@ -40,7 +40,7 @@ const moveKeys: Record<string, Direction> = {
 const CARD_MS = 4800;
 const orientation = window.matchMedia("(orientation: portrait)");
 
-type Modal = "welcome" | "guide" | "pause" | "board" | "paper" | "restart" | null;
+type Modal = "guide" | "pause" | "board" | "paper" | "restart" | null;
 
 /** Local storage, or null where the browser blocks it. */
 function storage(): Store | null {
@@ -51,10 +51,34 @@ function storage(): Store | null {
   }
 }
 
+function MainMenu({ start }: { start: () => void }) {
+  return (
+    <main className="main-menu" aria-labelledby="main-menu-title">
+      <img className="menu-hero" src="/menu-hero.jpg" width="1440" height="960" alt="A small android and a discarded shell on a sunny rooftop between solar panels and gardens." />
+      <div className="menu-copy">
+        <p className="menu-series">Project Beloved</p>
+        <h1 id="main-menu-title">Every Death is a Toll</h1>
+        <button className="menu-start" type="button" onClick={start}>
+          Start
+        </button>
+        <section className="menu-help" aria-labelledby="menu-help-title">
+          <h2 id="menu-help-title">How to play</h2>
+          <ol>
+            <li>Use the arrows or D-pad to move, jump, and climb.</li>
+            <li>Use E or Use to operate machines and meet the neighbours.</li>
+            <li>Grab and throw old bodies with Q or Grab / Throw. Stack them to reach new places.</li>
+          </ol>
+        </section>
+      </div>
+    </main>
+  );
+}
+
 export function App() {
   const [g, setG] = useState<GameState>(() => load(storage()) ?? createGame()),
     [dark, setDark] = useState<{ who: string; text: string }[] | null>(null),
-    [modal, setModal] = useState<Modal>(() => hasSeenGuide(storage()) ? null : "welcome"),
+    [modal, setModal] = useState<Modal>(null),
+    [started, setStarted] = useState(false),
     [sound] = useState(() => new Sound()),
     [audio, setAudio] = useState(false),
     [card, setCard] = useState<LastDeath | null>(null),
@@ -71,7 +95,7 @@ export function App() {
     foundTimer = useRef(0),
     bubbleKey = useRef(0),
     bubbleLayer = useRef<HTMLDivElement>(null);
-  const paused = portrait || modal !== null;
+  const paused = !started || portrait || modal !== null;
   // Development builds expose the live game for inspection in the console.
   if (import.meta.env.DEV) (window as unknown as { __beloved: GameState }).__beloved = g;
 
@@ -84,6 +108,7 @@ export function App() {
 
   // Save on meaningful events (see handle), every few seconds, and on leaving.
   useEffect(() => {
+    if (!started) return;
     const persist = () => save(storage(), g);
     const id = window.setInterval(persist, 5000);
     const hide = () => {
@@ -96,7 +121,7 @@ export function App() {
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", persist);
     };
-  }, [g]);
+  }, [g, started]);
 
   // The street's ambient pigeons, when audio is on.
   useEffect(() => {
@@ -128,7 +153,6 @@ export function App() {
   useEffect(() => {
     if (portrait) return;
     if (modal) {
-      if (modal === "welcome") rememberGuide(storage());
       dialog.current?.querySelector<HTMLElement>("[data-dialog-focus], button")?.focus({ preventScroll: true });
       return;
     }
@@ -138,7 +162,7 @@ export function App() {
 
   useEffect(() => {
     command(g, { type: "clear" });
-    if (portrait) return;
+    if (!started || portrait) return;
     const key = (e: KeyboardEvent) => {
       const down = e.type === "keydown";
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -175,7 +199,7 @@ export function App() {
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", key);
     };
-  }, [g, modal, portrait]);
+  }, [g, modal, portrait, started]);
 
   useEffect(() => {
     const q = matchMedia("(prefers-reduced-motion: reduce)"),
@@ -320,8 +344,6 @@ export function App() {
     }
   };
 
-  const unique = uniqueDeaths(g);
-  const properties = Object.keys(g.traits).length;
   if (portrait) {
     return (
       <main className="rotate-screen">
@@ -330,6 +352,10 @@ export function App() {
       </main>
     );
   }
+  if (!started) return <MainMenu start={() => setStarted(true)} />;
+
+  const unique = uniqueDeaths(g);
+  const properties = Object.keys(g.traits).length;
   return (
     <main className={reduced ? "reduce-motion" : ""}>
       <header className="topbar" inert={paused}>
@@ -434,11 +460,8 @@ export function App() {
       <TouchControls game={g} carrying={carrying} paused={paused} />
       {modal ? (
         <div className="scrim" ref={dialog}>
-          {modal === "welcome" || modal === "guide" ? (
-            <HowToPlay
-              play={() => open(null)}
-              skip={() => open(modal === "guide" ? "pause" : null)}
-            />
+          {modal === "guide" ? (
+            <HowToPlay play={() => open(null)} skip={() => open("pause")} />
           ) : modal === "board" ? (
             <DeathBoard g={g} close={() => open(null)} />
           ) : modal === "paper" ? (
