@@ -2,9 +2,9 @@
 
 ## Objective
 
-**Goal:** a playable slice of one block, with 20 authored deaths, persistent physical corpses, four neighbours and the twist.
+**Goal:** a playable solarpunk block where an android's deaths leave tools for platforming and discoveries. The current slice has 25 authored deaths, persistent bodies, four neighbours and a story reveal.
 
-The original desktop milestones below are complete. The game later added mobile controls and a first-visit guide.
+The original desktop milestones below established the first 20 deaths. Later work added five body properties, landscape touch controls, solarpunk art and the current menu and soundtrack.
 
 ## Milestones
 
@@ -39,6 +39,10 @@ The feedstock and twist sequence, the permanent mismatched parts, the Died Laugh
 Evolve dying into making tools. A data-driven property system for corpses (spring-loaded, flattened, charged, magnetized, inflated) with universal rules; machines that apply properties to any body; energy sockets driving Bas's freight lift and the yard fan; small map additions (Bas's loft, the crow's nest, the rusted fire escape, scrap-metal surfaces); five new deaths built on the properties; the Useful bodies shelf; feedback, neighbour lines, save version 2 and recovery for stranded bodies.
 **Tests:** each property works in more than one place; at least three places have several solutions; combinations (spring launching a magnet, balloon in an updraft, carpet riding the fan) emerge from the rules; saves round-trip and old saves load; random play never pushes a body into a wall.
 
+**Solarpunk presentation and release**
+
+The solarpunk visual pass brought a generated skyline and environment layers, a ceramic android and a new discovery HUD. Landscape play opens from an illustrated menu, and Start launches the original Garden Steps loop. See [Development status](DEVELOPMENT_STATUS.md) for checks.
+
 ## Acceptance checks
 
 - Close each implementation chunk with passing typecheck, test, and build commands and fix critical defects before advancing.
@@ -50,6 +54,6 @@ Evolve dying into making tools. A data-driven property system for corpses (sprin
 
 ## Next steps
 
-v0.3 is implemented on a branch. Playtest it with people first: whether the first spring is found and used without help, whether players carry a charged body to the yard on their own, how long the loft takes, and whether combinations happen that nobody wrote down. Tune from that before adding properties or places.
+Playtest whether people find and use the first spring without help, whether they carry a charged body to the yard on their own, how long reaching the loft takes, and whether they discover combinations nobody wrote down. Tune from that before adding properties or places.
 
 **Deferred ideas:** a horizontal fan; gates or doors on sockets; magnetized bodies pulling metal props; a charged body that stops working in water; properties on props such as bouncy tyres; animated shelf sprites.

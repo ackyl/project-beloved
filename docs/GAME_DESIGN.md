@@ -1,11 +1,11 @@
-# Project Beloved — Game design
+# Project Beloved — Every Death is a Toll
 
 ## Concept
 
 **Status:** v0.3 slice implemented: the v0.2 slice (Chunks 0–4) plus *Every Death Leaves a Tool*, the body-property sandbox. It replaces the v0.1 mining slice *Below, Beloved*, which remains in git history at `ca6f8c1`.
 **Hook:** an immortal android trying to become human by dying, in a world where every body it leaves behind becomes a new tool.
-**Genre:** 2D side-view sandbox platformer. Absurdist comedy with a heartwarming core.
-**Platform:** Desktop and mobile browsers with keyboard or touch controls.
+**Genre:** Solarpunk pixel-art sandbox platformer. Absurdist comedy with a heartwarming core.
+**Platform:** Landscape browser play with keyboard or touch controls.
 
 A cheerful maintenance android finds a torn scrap of paper that reads **"ONLY HUMANS DIE."** It wants to be human, so it does the logical thing: it dies. Its replicator pod disagrees, and every time it prints a fresh copy. The old body stays exactly where it fell, stiff as a board. The neighbours have opinions.
 
@@ -81,7 +81,7 @@ Their lines are short and state-driven. They change with the attempt count, spec
 
 ## Presentation
 
-[Visual direction](VISUAL_DIRECTION.md) covers the art, interface, and audio.
+The generated rooftop illustration opens the game alongside **Start** and a short **How to play** section. The playable block uses a sunlit solarpunk palette and the original *Garden Steps* score. See [Visual direction](VISUAL_DIRECTION.md).
 
 ## Out of scope
 

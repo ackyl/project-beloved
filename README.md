@@ -1,8 +1,8 @@
-# Project Beloved
+# Project Beloved — Every Death is a Toll
 
 ## Overview
 
-A 2D sandbox platformer about a cheerful android that read **"ONLY HUMANS DIE"** on a torn scrap of paper and is now very scientifically trying to become human. Its replicator keeps printing new copies. The old bodies stay where they fell, and some of them come out different: springy, flat, charged, magnetized or inflated. Every body it leaves behind becomes a new tool. The neighbours have opinions.
+A solarpunk pixel-art sandbox platformer about a cheerful android that read **"ONLY HUMANS DIE"** on a torn scrap of paper and is now very scientifically trying to become human. Its replicator keeps printing new copies. The old bodies stay where they fell, and some of them come out different: springy, flat, charged, magnetized or inflated. Every body it leaves behind becomes a new tool. The neighbours have opinions.
 
 ## Run locally
 
@@ -58,4 +58,5 @@ The project produces a static site in `dist/` with `npm run build`. The Vercel p
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Development status](docs/DEVELOPMENT_STATUS.md)
 - [Audio licenses](docs/AUDIO_LICENSES.md)
+- [Art sources](docs/ART_SOURCES.md)
 - [History](docs/HISTORY.md)

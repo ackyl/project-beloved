@@ -12,12 +12,12 @@
 src/
   main.tsx
   components/        React shell
-    App.tsx            top bar, input, events, save, dialogs, speech bubbles
+    App.tsx            main menu, top bar, input, events, save, dialogs, speech bubbles
     GameCanvas.tsx     fixed-step loop and canvas sizing
     DeathCard.tsx      the card after each death
     DeathBoard.tsx     the board overlay (Tab), with the Useful bodies shelf
     BodySprite.tsx     a transformed body drawn with the world's pixel art
-    HowToPlay.tsx       first-visit and pause-menu guide
+    HowToPlay.tsx       illustrated guide available from Pause
     TouchControls.tsx  On-screen D-pad and action buttons
     Icon.tsx
   game/              simulation, free of React and DOM (except sound.ts)
@@ -42,7 +42,6 @@ src/
     data/neighbours.ts state-keyed lines and reactions
     level/level.ts     tile legend, Level type, parser and builder
     level/block.ts     the authored block: tiles, props, decor, zones, machines, neighbours
-  platform/guide.ts  first-visit guide preference
   rendering/
     art.ts             local WebP sources, atlas coordinates and sprite drawing
     scenery.ts         panorama, cached architecture, tiles and gardens
@@ -50,6 +49,7 @@ src/
     neighbours.ts      pixel portraits and clothing for the four residents
     pixels.ts          brush, sprite, glow, android, corpse poses and tints, printing
   styles/main.css
+  styles/menu.css
   tests/
 ```
 
@@ -87,7 +87,7 @@ src/
 
 ## Presentation and input
 
-Keyboard and touch feed the same movement and action commands. The right D-pad supplies directional input and the left buttons supply Grab / Throw and Use. The first-visit guide can be reopened from Pause.
+The main menu shows separate hero art and a quick how-to. Start enters the block with the saved game if one exists. Keyboard and touch feed the same movement and action commands. The right D-pad supplies directional input and the left buttons supply Grab / Throw and Use. The longer illustrated guide is available from Pause.
 
 - Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), and Esc to pause from anywhere.
 - Start unlocks Web Audio and starts the local score if audio is enabled. Music and cues share the speaker toggle and suspend in portrait or when the page loses focus.

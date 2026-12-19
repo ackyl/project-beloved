@@ -40,7 +40,7 @@ Keep deaths playful with sparks, loose bolts and a quick return through the repl
 
 ## Interface
 
-The illustrated first-visit guide introduces the torn paper. During play, compact corner panels leave the city visible. The discovery meter opens the Death Board and tracks the 25 regular discoveries separately from the story reveal. Pause also shows human status and the property count on small screens.
+The main menu pairs [generated rooftop art](../public/menu-hero.jpg) with the game title, Start, and a short How to play section. The illustrated guide about the torn paper is available from Pause. During play, compact corner panels leave the city visible. The discovery meter opens the Death Board and tracks the 25 regular discoveries separately from the story reveal. Pause also shows human status and the property count on small screens.
 
 Gold corners mark what Grab will pick up. A gold pointer identifies the current Use target, paired with a text prompt. Death cards and dialogue use warm paper. Leave room for the touch controls in landscape. Portrait shows the rotate prompt and preserves the current run.
 

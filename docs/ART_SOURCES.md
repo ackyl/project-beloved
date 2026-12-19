@@ -4,6 +4,10 @@ The built-in image generator used the supplied Beloved gameplay image as a visua
 
 ## Generation prompts
 
+### [Main menu hero](../public/menu-hero.jpg)
+
+ImageGen brief for the standalone menu illustration. A maintenance android with a ceramic shell and mint optics stands in a sunlit solarpunk neighborhood with rooftop gardens, solar panels, a repair kiosk and laundry lines. A spare shell and spring hint at the platforming tools. The side-view pixel art uses warm cream, terracotta and seafoam. The title and controls are rendered separately in HTML.
+
 ### [skyline.webp](../public/art/skyline.webp)
 
 > Use case: stylized-concept. Game background layer only. Use supplied image as reference for exact pixel art style, palette and the distant city visible in the gaps. Make a new very wide panoramic 2:1 landscape of ONLY the faraway blue and jade solarpunk city and the sky. Remove all foreground buildings, platforms, characters, UI, lettering and game objects. Full bleed. Peaceful airy pastel cornflower to pale golden-apricot sky in the top 40 percent with luminous peach pixel art clouds and two tiny little solar zeppelins. The rest shows a layered distant valley of very tall elegant white and pale turquoise sci fi buildings with lush green trees on roofs, delicate wind turbines, monumental arch bridges crossing a deep ravine, a vast ring. View straight sideways from high on the opposite side. Light blue atmospheric haze across the whole city, gentle values even along the bottom edge as it will be behind the action. Fill to edges, no vignette or framing, no near objects at all. Beautiful exquisitely crafted detailed 2D retro pixel art, clear discrete pixel clusters and stepped edges, no smoothing.
