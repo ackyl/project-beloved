@@ -4,6 +4,12 @@
 
 **v0.3, Every Death Leaves a Tool** now has a [solarpunk visual pass](VISUAL_DIRECTION.md). The authored level, all five body properties, simulation rules and version 2 saves are unchanged.
 
+### Playtest notes and magnet re-check, December 19, 2026
+
+- Added **Copy playtest notes** to the pause menu. `src/game/playtest.ts` logs the session from game events: first spring body and bounce, powering the lift and fan, reaching the loft, each new death and the twist, with minutes and seconds of play, and lists the milestones not reached. These are the questions in the implementation plan's next steps.
+- Saved stuck magnets are now re-checked against scrap metal on load, through chains of magnets too, and fall if nothing holds them. The old save test placed a magnet with no metal behind it in the block; it now uses the bracket under the loft.
+- Passed TypeScript, all 143 Vitest checks in ten files (four new) and the production build on Node 22.24. No browser was available, so the pause menu button and the copied text were not checked on screen.
+
 ### Solarpunk visual pass, December 19, 2026
 
 - Replaced the alloy walk-up and dusk skyline with a sunlit city panorama, garden loggia, shaded workshop, layered planting and solar hardware. The [asset notes](ART_SOURCES.md) record the sources. The six WebP images occupy about 2.3 MB on disk including the opening illustration.
@@ -68,7 +74,7 @@ These results are for the original v0.2 slice, before the later visual refresh a
 - **Not playtested by a person.** Every new route, death and property was verified by automated scenarios and scripted browser input only. Spring heights, glide distance, fan speeds and the loft's difficulty are first drafts.
 - **No full natural run in a browser.** The complete journey (spring → charged body carried to the yard → lift → tyre pump → fan → Weather Balloon) was never played end to end in real time; each link is covered by its own test.
 - **Rider carrying is simple.** Lifts and rising bodies carry what stands on them, but a lift is a one-way top: it passes through anything under it rather than pushing it.
-- **Magnets** only stick when they are in the air beside metal; a magnetized body resting on the ground next to a wall stays loose. Saved stuck magnets are trusted rather than re-checked against the wall.
+- **Magnets** only stick when they are in the air beside metal; a magnetized body resting on the ground next to a wall stays loose. Saved stuck magnets are re-checked against the metal on load (since the December 19 playtest-notes change).
 - **Bas's fetch** is all-or-nothing for stranded bodies, and *stranded* is a height heuristic (more than 4.6 tiles above anything to stand on), so a magnet staircase you can still climb may count.
 - **The bodies shelf** draws its sprites in a small canvas per card; there is no animation there.
 - **Sounds** for springs, magnets, sockets and discoveries are synthesized and were not listened to, only checked to run without errors.

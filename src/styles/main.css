@@ -587,6 +587,12 @@ kbd {
   flex-wrap: wrap;
   gap: 10px;
 }
+.playtest-notes {
+  width: 100%;
+  margin-top: 0.75rem;
+  font: 0.75rem/1.4 ui-monospace, monospace;
+  resize: vertical;
+}
 .text-button.quiet {
   color: var(--paper);
   background: transparent;

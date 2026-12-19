@@ -54,6 +54,6 @@ The solarpunk visual pass brought a generated skyline and environment layers, a 
 
 ## Next steps
 
-Playtest whether people find and use the first spring without help, whether they carry a charged body to the yard on their own, how long reaching the loft takes, and whether they discover combinations nobody wrote down. Tune from that before adding properties or places.
+**Copy playtest notes** in the pause menu records the first spring, the lift and fan, the loft and each discovery with times, to support this. Playtest whether people find and use the first spring without help, whether they carry a charged body to the yard on their own, how long reaching the loft takes, and whether they discover combinations nobody wrote down. Tune from that before adding properties or places.
 
 **Deferred ideas:** a horizontal fan; gates or doors on sockets; magnetized bodies pulling metal props; a charged body that stops working in water; properties on props such as bouncy tyres; animated shelf sprites.

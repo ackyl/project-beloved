@@ -266,6 +266,27 @@ describe("magnetized bodies", () => {
     expect(second.x + second.w).toBeCloseTo(first.x, 3);
   });
 
+  it("are re-checked when a save loads: stuck ones stay, ones with no metal fall", () => {
+    const g = createGame(tall());
+    const first = corpse(g, 13.65, 18, "magnet");
+    run(g, 2);
+    const second = corpse(g, 12.9, 18.2, "magnet");
+    second.vx = 1;
+    run(g, 5);
+    expect(first.anchored && second.anchored).toBe(true);
+    const loose = corpse(g, 8, 12, "magnet");
+    loose.anchored = true;
+    loose.vy = 0;
+    const back = restore(serialize(g), () => createGame(tall()))!;
+    const [a, b, c] = back.bodies;
+    expect(a.anchored).toBe(true);
+    expect(b.anchored).toBe(true);
+    expect(c.anchored).toBe(false);
+    run(back, 120);
+    expect(bottom(c)).toBeCloseTo(22, 3);
+    expect(a.anchored && b.anchored).toBe(true);
+  });
+
   it("a spring can launch one onto a high metal wall: an unplanned platform", () => {
     const g = createGame(tall());
     corpse(g, 11.5, 22, "spring");
@@ -605,7 +626,9 @@ describe("keeping the sandbox stable", () => {
 describe("saving properties", () => {
   it("round-trips properties, stuck magnets, discoveries and remarks", () => {
     const g = at(27, STREET);
-    const m = corpse(g, 13.65, 18, "magnet");
+    // Flush against the scrap bracket hanging under Bas's loft (x 79, rows 20–26).
+    const m = corpse(g, 81, 24, "magnet");
+    m.x = 80;
     m.anchored = true;
     corpse(g, 30, STREET, "balloon");
     g.traits = { magnet: { first: 3 }, balloon: { first: 5 } };

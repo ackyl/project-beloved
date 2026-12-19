@@ -20,6 +20,7 @@ import { DeathCard, PropertyNote } from "./DeathCard";
 import { TRAIT_ORDER, type TraitId } from "../game/data/traits";
 import { DeathBoard } from "./DeathBoard";
 import { erase, load, save, type Store } from "../game/save";
+import { newPlaytest, report, track } from "../game/playtest";
 import { PAPER } from "../game/twist";
 import { NEIGHBOURS } from "../game/data/neighbours";
 import { view } from "../rendering/drawWorld";
@@ -94,7 +95,10 @@ export function App() {
     cardTimer = useRef(0),
     foundTimer = useRef(0),
     bubbleKey = useRef(0),
-    bubbleLayer = useRef<HTMLDivElement>(null);
+    bubbleLayer = useRef<HTMLDivElement>(null),
+    playtest = useRef(newPlaytest()),
+    lastTicks = useRef(g.ticks);
+  const [copied, setCopied] = useState<"" | "done" | "failed">("");
   const paused = !started || portrait || modal !== null;
   // Development builds expose the live game for inspection in the console.
   if (import.meta.env.DEV) (window as unknown as { __beloved: GameState }).__beloved = g;
@@ -139,7 +143,9 @@ export function App() {
     setFound(null);
     setBubbles([]);
     setDark(null);
-    setG(createGame());
+    const fresh = createGame();
+    lastTicks.current = fresh.ticks;
+    setG(fresh);
     setModal(null);
   };
 
@@ -147,6 +153,7 @@ export function App() {
     if (next && !modal)
       returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     command(g, { type: "clear" });
+    setCopied("");
     setModal(next);
   };
 
@@ -326,7 +333,10 @@ export function App() {
   };
 
   const onFrame = () => {
-    for (const e of drainEvents(g)) handle(e);
+    const events = drainEvents(g);
+    for (const e of events) handle(e);
+    track(playtest.current, g, events, g.ticks - lastTicks.current);
+    lastTicks.current = g.ticks;
     const next = g.phase === "alive" ? prompt(g) : null;
     if (next !== hint) setHint(next);
     if (carrying !== (g.player.holding !== null)) setCarrying(g.player.holding !== null);
@@ -521,7 +531,29 @@ export function App() {
                 <button className="text-button quiet" onClick={() => setModal("restart")}>
                   Start over…
                 </button>
+                <button
+                  className="text-button quiet"
+                  onClick={() => {
+                    const notes = report(playtest.current, g);
+                    navigator.clipboard
+                      ?.writeText(notes)
+                      .then(() => setCopied("done"))
+                      .catch(() => setCopied("failed")) ?? setCopied("failed");
+                  }}
+                >
+                  {copied === "done" ? "Notes copied" : "Copy playtest notes"}
+                </button>
               </div>
+              {copied === "failed" ? (
+                <textarea
+                  className="playtest-notes"
+                  aria-label="Playtest notes"
+                  readOnly
+                  rows={6}
+                  value={report(playtest.current, g)}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+              ) : null}
             </div>
           )}
         </div>
