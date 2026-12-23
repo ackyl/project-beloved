@@ -2,7 +2,7 @@
 
 ## Overview
 
-A solarpunk pixel-art sandbox platformer about a cheerful android that read **"ONLY HUMANS DIE"** on a torn scrap of paper and is now very scientifically trying to become human. Its replicator keeps printing new copies. The old bodies stay where they fell, and some of them come out different: springy, flat, charged, magnetized or inflated. Every body it leaves behind becomes a new tool. The neighbours have opinions.
+A magical solarpunk sandbox platformer about a cheerful android that read **"ONLY HUMANS DIE"** on a torn scrap of paper and is now very scientifically trying to become human. Its replicator keeps printing new copies. The old bodies stay where they fell, and some of them come out different: springy, flat, charged, magnetized or inflated. Every body it leaves behind becomes a new tool. The neighbours have opinions.
 
 ## Run locally
 

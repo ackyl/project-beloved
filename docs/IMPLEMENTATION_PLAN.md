@@ -41,7 +41,7 @@ Evolve dying into making tools. A data-driven property system for corpses (sprin
 
 **Solarpunk presentation and release**
 
-The solarpunk visual pass brought a generated skyline and environment layers, a ceramic android and a new discovery HUD. Landscape play opens from an illustrated menu, and Start launches the original Garden Steps loop. See [Development status](DEVELOPMENT_STATUS.md) for checks.
+The first solarpunk pass brought a new environment, a ceramic android and a discovery HUD. The vector pass redrew everything in code as a magical forest neighborhood and gave the android a jointed skeleton. Landscape play opens from an illustrated menu, and Start launches the original Garden Steps loop. See [Development status](DEVELOPMENT_STATUS.md) for checks.
 
 ## Acceptance checks
 

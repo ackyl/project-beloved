@@ -6,6 +6,7 @@
 - `d2151bc` documents the v0.2 platformer slice.
 - `32d9482` refreshed the city and added mobile controls, and `7a72522` added the first-visit guide and mobile arrow controls.
 - December 2026: *Every Death Leaves a Tool* (v0.3) turned old bodies into tools with five universal body properties, socket-powered machines and five new deaths, on branch `feature/every-death-leaves-a-tool`.
+- December 2026: the vector pass replaced the pixel art with code-drawn forest scenery and a rigged android.
 
 ## Original briefs
 

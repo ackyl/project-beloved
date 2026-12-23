@@ -1,27 +1,12 @@
 import { expect, it } from "vitest";
-import { panorama, T } from "../rendering/scenery";
-import { buildBlock } from "../game/level/block";
+import { DEPTHS, parallax } from "../rendering/scenery";
 
-const block = buildBlock();
-
-it("keeps the panorama behind the viewport at all four map edges", () => {
-  for (const [w, h] of [[540, 304], [730, 210], [315, 304], [424, 238]]) {
-    for (const x of [0, block.w * T - w]) {
-      for (const y of [0, block.h * T - h]) {
-        const sky = panorama(w, h, x, y, block);
-        expect(sky.x).toBeLessThanOrEqual(0);
-        expect(sky.y).toBeLessThanOrEqual(0);
-        expect(sky.x + sky.width).toBeGreaterThanOrEqual(w);
-        expect(sky.y + sky.height).toBeGreaterThanOrEqual(h);
-      }
-    }
+it("moves nearer backdrop layers faster, and all of them slower than the street", () => {
+  const moved = DEPTHS.map((d) => parallax(d, 100, 100).x);
+  expect([...moved].sort((a, b) => a - b)).toEqual(moved);
+  expect(new Set(moved).size).toBe(moved.length);
+  for (const x of moved) {
+    expect(x).toBeGreaterThan(0);
+    expect(x).toBeLessThan(100);
   }
-});
-
-it("moves the entire skyline together more slowly than the street", () => {
-  const start = panorama(540, 304, 0, 0, block);
-  const moved = panorama(540, 304, 100, 100, block);
-  expect(start.x - moved.x).toBe(17);
-  expect(start.y - moved.y).toBeGreaterThan(0);
-  expect(start.y - moved.y).toBeLessThan(100);
 });

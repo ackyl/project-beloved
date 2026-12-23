@@ -4,7 +4,7 @@
 
 - React and React DOM, strict TypeScript, Vite with the official React plugin, plain CSS, Vitest and an npm lockfile. The build is a static `dist/` suitable for Vercel.
 - No backend, router, accounts, external services, game engine or physics library. Add a dependency only when a measured need justifies it.
-- **Canvas 2D for the world:** tilemap, sprites, corpses, effects and camera. **React DOM for the shell:** top bar, death card, Death Board, speech bubbles, pause menu and touch controls.
+- **Canvas 2D for the world:** scenery, the rigged android, corpses, effects and camera. **React DOM for the shell:** top bar, death card, Death Board, speech bubbles, pause menu and touch controls.
 
 ## Repository layout
 
@@ -16,7 +16,8 @@ src/
     GameCanvas.tsx     fixed-step loop and canvas sizing
     DeathCard.tsx      the card after each death
     DeathBoard.tsx     the board overlay (Tab), with the Useful bodies shelf
-    BodySprite.tsx     a transformed body drawn with the world's pixel art
+    BodySprite.tsx     a transformed body drawn with the world's art
+    SceneArt.tsx       live canvas illustration for the menu and guide
     HowToPlay.tsx       illustrated guide available from Pause
     TouchControls.tsx  On-screen D-pad and action buttons
     Icon.tsx
@@ -43,11 +44,19 @@ src/
     level/level.ts     tile legend, Level type, parser and builder
     level/block.ts     the authored block: tiles, props, decor, zones, machines, neighbours
   rendering/
-    art.ts             local WebP sources, atlas coordinates and sprite drawing
-    scenery.ts         panorama, cached architecture, tiles and gardens
-    drawWorld.ts       camera, animated decor, machines, neighbours, bodies, effects
-    neighbours.ts      pixel portraits and clothing for the four residents
-    pixels.ts          brush, sprite, glow, android, corpse poses and tints, printing
+    vector.ts          drawing kit: palette, shapes, glows, world scale
+    rig.ts             the skeleton: bones, poses, forward and inverse kinematics, clips
+    animator.ts        picks and blends clips, plus springs, scarf, loose arm and printing
+    robot.ts           draws a pose, the lost limbs and the five transformed bodies
+    loose.ts           limbs and bolts that came off (for show, never saved)
+    layers.ts          caches still scenery in screen-resolution cells
+    scenery.ts         sky, four parallax backdrops and the still block
+    terrain.ts         rock, moss, roots, platforms and interiors
+    flora.ts           trees, mushrooms, solar flowers and vines
+    decor.ts           street furniture and neighbours' things
+    machinery.ts       replicator, tram, compactor, crane, lift, fan, loose props
+    neighbours.ts      the four residents
+    drawWorld.ts       camera and draw order
   styles/main.css
   styles/menu.css
   tests/
@@ -87,13 +96,14 @@ src/
 
 ## Presentation and input
 
-The main menu shows separate hero art and a quick how-to. Start enters the block with the saved game if one exists. Keyboard and touch feed the same movement and action commands. The right D-pad supplies directional input and the left buttons supply Grab / Throw and Use. The longer illustrated guide is available from Pause.
+The main menu shows a staged corner of the block, drawn live by `SceneArt`, and a quick how-to. Start enters the block with the saved game if one exists. Keyboard and touch feed the same movement and action commands. The right D-pad supplies directional input and the left buttons supply Grab / Throw and Use. The longer illustrated guide is available from Pause.
 
 - Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), and Esc to pause from anywhere.
 - Start unlocks Web Audio and starts the local score if audio is enabled. Music and cues share the speaker toggle and suspend in portrait or when the page loses focus.
 - Death cards are announced through a polite live region.
-- GameCanvas decodes the five world images before starting the loop. Each tile spans 16 logical pixels, drawn at twice that resolution for art and scaled to the viewport with CSS pixelated rendering. The camera shows 304 logical pixels vertically on desktop and 238 on short screens, with a width cap of 730.
-- Scenery composes the block into a transparent 3584 × 1056 canvas once per scene. The panorama scrolls behind it. The renderer draws interactive objects, moving machines, bodies and effects each frame. The DOM positions dialogue using the shared logical camera coordinates. The separate guide illustration never appears on the gameplay canvas.
+- **Canvas.** Each tile spans 16 world units. GameCanvas draws at device resolution, up to 2880 pixels wide, and shows 280 units vertically on desktop and 238 on short screens. There are no world images to load.
+- **Scenery.** Still scenery is painted once into 512-pixel cells as they come into view, with one cell ahead of the camera per frame. Machines, bodies, neighbours, lights and effects are drawn every frame. The DOM positions dialogue using the shared camera in world units.
+- **Rig.** A pose is a set of joint angles. `rig.ts` turns a pose into bone positions, and inverse kinematics puts the feet where a clip asks. Stride phase follows distance travelled and the hips sink to suit the stride, so a planted foot stays still on the ground. The animator reads the simulation and never writes to it.
 - Development builds expose the live game as `window.__beloved` for console inspection. Production builds do not.
 
 ## Verification

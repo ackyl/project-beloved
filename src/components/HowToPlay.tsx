@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SceneArt } from "./SceneArt";
 
 export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }) {
   const [showControls, setShowControls] = useState(false);
@@ -10,7 +11,7 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
 
   return (
     <section className={showControls ? "dialog guide" : "dialog guide welcome"} role="dialog" aria-modal="true" aria-labelledby="guide-title">
-      {!showControls && <img className="cover" src="/art/first-question.webp" alt="A little ceramic android puzzling over a torn piece of paper in a rooftop garden." />}
+      {!showControls && <SceneArt kind="question" className="cover" label="A little android sitting on golden moss, puzzling over a torn piece of paper." />}
       <header className="guide-header">
         <div>
           {showControls && <p className="eyebrow">Project Beloved</p>}

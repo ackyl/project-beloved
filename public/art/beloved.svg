@@ -1,6 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 20" shape-rendering="crispEdges">
-  <path fill="#b5d950" d="M4 0h5v1h2v2h1v1h1V2h2V1h5v2h-1v1h-2v1h-4v2h-2V5H8V4H6V3H5V2H4z"/>
-  <path fill="#fff3c7" d="M5 6h14v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V9h1V7h2z"/>
-  <path fill="#f5b870" d="M0 10h2v7H0zm22 0h2v7h-2zM4 18h16v1H4z"/>
-  <path fill="#153637" d="M7 10h2v6H7zm8 0h2v6h-2z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.5 -13 17 19">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff1dc"/><stop offset="1" stop-color="#d9b4d6"/></linearGradient>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#24124f"/><stop offset="1" stop-color="#4a2a9c"/></linearGradient>
+  </defs>
+  <path d="M0-4.6Q0-6.6 0-8" fill="none" stroke="#1fa88c" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M0-7.8Q-1.4-12-6-11.6-4.6-7 0-7.8Z" fill="#1fa88c"/>
+  <path d="M0-7.8Q1-12.400 6-12.300 5-7 0-7.800Z" fill="#6af0a0"/>
+  <path d="M-6.200.4C-6.400-4.200-3.700-5 .1-5 4.300-5 6.300-3.600 6.300.2 6.300 3.600 4.300 4.500.3 4.500-3.700 4.500-6.100 3.800-6.200.4Z" fill="url(#s)" stroke="#2a1650" stroke-width="1.100"/>
+  <rect x="-2.300" y="-2.900" width="8.100" height="5.900" rx="2.800" fill="url(#v)"/>
+  <ellipse cx="0" cy="0" rx=".85" ry="1.450" fill="#74f7ff"/><ellipse cx="3.600" cy="0" rx=".85" ry="1.450" fill="#74f7ff"/>
+  <circle cx="-4.200" cy=".3" r="1.900" fill="#ff9d4d" stroke="#2a1650" stroke-width=".6"/><circle cx="-4.200" cy=".3" r=".8" fill="#74f7ff" stroke="#3b3f9e" stroke-width=".6"/>
 </svg>

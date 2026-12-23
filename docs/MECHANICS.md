@@ -55,7 +55,7 @@ Every death increments the attempt counter shown in the top bar.
 **Corpses**
 
 - A corpse is a rigid, axis-aligned body with gravity and friction. It can be stacked, grabbed and thrown, stood on, and pressed onto buttons or pressure plates.
-- Bodies don't rotate in the physics. Each corpse keeps one of a few stiff pose sprites (upright, flat or upside-down) that matches how it died, and the pose sets its collision box.
+- Bodies don't rotate in the physics. Each corpse keeps one of a few stiff poses (upright, flat or upside-down) that matches how it died, and the pose sets its collision box. Missing arms and legs, loose limbs and bolts are drawn only: they never collide with anything in play and are not saved.
 - There is a cap of about 40 corpses. When it's reached, Bas wheels the oldest **plain** body away. Bodies with a property go only when nothing plain is left, and never the body that was just made.
 - Corpses persist across sessions through local save.
 

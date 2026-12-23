@@ -17,23 +17,18 @@
   src: url("/fonts/space-mono-latin-400-normal.woff2");
 }
 
-@font-face {
-  font-family: Pixelify;
-  src: url("/fonts/pixelify-sans-latin-600-normal.woff2");
-  font-weight: 600;
-}
 
 :root {
   color-scheme: dark;
-  --ink: #102d2c;
-  --surface: #173f3c;
-  --line: #52756a;
-  --paper: #fff4d7;
-  --muted: #c0d6c7;
-  --terracotta: #ffbc79;
-  --teal: #7ef3d7;
-  --sun: #ffca69;
-  --pixel: Pixelify, monospace;
+  --ink: #1b1250;
+  --surface: #2a1c78;
+  --line: #6250c8;
+  --paper: #fff4dc;
+  --muted: #c6c0f5;
+  --terracotta: #ffb27a;
+  --teal: #7ff6ff;
+  --sun: #ffd04f;
+  --display: Barlow, system-ui, sans-serif;
   --mono: "Space Mono", monospace;
   font:
     16px Barlow,
@@ -90,7 +85,7 @@ main {
   margin: 0 auto 1rem;
 }
 .rotate-screen h1 {
-  font: 600 32px var(--pixel);
+  font: 700 32px var(--display);
 }
 
 .topbar {
@@ -110,18 +105,17 @@ main {
   align-items: center;
   gap: 12px;
   color: var(--paper);
-  background: rgb(9 47 45 / 94%);
-  border: 2px solid #123735;
-  box-shadow: inset 0 0 0 1px #517164, 0 3px 0 rgb(30 40 33 / 30%);
-  border-radius: 5px;
+  background: rgb(35 23 104 / 92%);
+  border: 2px solid #1a1040;
+  box-shadow: inset 0 0 0 1.5px #6a55d8, 0 4px 14px rgb(14 6 60 / 40%);
+  border-radius: 14px;
 }
 .identity {
   padding: 7px 14px 8px;
 }
 .wordmark {
-  font: 600 22px/1 var(--pixel);
-  text-transform: uppercase;
-  letter-spacing: .08em;
+  font: 700 22px/1 var(--display);
+  letter-spacing: .01em;
 }
 .status {
   display: flex;
@@ -137,7 +131,7 @@ main {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  background: #963e24;
+  background: #b8305e;
   padding: 5px 10px;
   font-weight: 600;
 }
@@ -152,8 +146,11 @@ main {
   width: 42px;
   height: 42px;
 }
+.top-actions button {
+  border-radius: 10px;
+}
 .top-actions button:hover {
-  background: #2c5a50;
+  background: #4a35b0;
 }
 .board-btn {
   display: grid;
@@ -162,7 +159,7 @@ main {
   gap: 4px 12px;
   text-align: left;
   color: var(--paper);
-  font: 600 17px/1.2 var(--pixel);
+  font: 700 16px/1.2 var(--display);
   text-transform: uppercase;
   border: 0;
   border-right: 1px solid var(--line);
@@ -184,8 +181,10 @@ main {
   margin-left: 3px;
 }
 .meter {
-  height: 4px;
-  background: #41655c;
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #46379c;
 }
 .meter i {
   display: block;
@@ -215,7 +214,6 @@ main {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
 }
 .scrim {
   position: fixed;
@@ -224,7 +222,7 @@ main {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgb(7 28 30 / 56%);
+  background: rgb(18 8 66 / 62%);
 }
 .dialog {
   width: min(420px, 100%);
@@ -233,9 +231,9 @@ main {
   display: grid;
   gap: 14px;
   padding: 22px;
-  border: 2px solid #92ab85;
-  border-radius: 5px;
-  box-shadow: 0 0 0 4px var(--ink), 0 12px 0 rgb(7 25 23 / .35);
+  border: 2px solid #8a74f0;
+  border-radius: 18px;
+  box-shadow: 0 0 0 4px var(--ink), 0 18px 50px rgb(10 4 50 / .55);
   background: var(--surface);
   line-height: 1.45;
 }
@@ -245,7 +243,7 @@ main {
   justify-content: space-between;
 }
 .dialog h2 {
-  font: 600 27px/1.15 var(--pixel);
+  font: 700 27px/1.15 var(--display);
 }
 .micro,
 .eyebrow {
@@ -261,13 +259,13 @@ main {
   justify-self: start;
   padding: 10px 18px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 12px;
   font-weight: 700;
   color: var(--ink);
   background: var(--sun);
 }
 .text-button:hover {
-  background: #f8d69e;
+  background: #ffe69a;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -313,7 +311,7 @@ kbd {
   transform: translateX(-50%);
   padding: 6px 12px;
   font-weight: 600;
-  color: #ffe690;
+  color: #ffe37a;
   width: max-content;
 }
 .death-card {
@@ -324,9 +322,9 @@ kbd {
   display: grid;
   gap: 6px;
   padding: 14px 16px 16px;
-  border-radius: 4px;
+  border-radius: 14px;
   color: var(--ink);
-  background: #f4ecd8;
+  background: #fff4dc;
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
   transform: rotate(1.2deg);
   animation: card-in 0.25s ease-out;
@@ -345,7 +343,7 @@ kbd {
   justify-content: space-between;
   align-items: center;
   font: 12px var(--mono);
-  color: #6f5d4e;
+  color: #6a5590;
 }
 .badge {
   padding: 2px 8px;
@@ -357,7 +355,7 @@ kbd {
   background: var(--sun);
 }
 .badge.repeat {
-  background: #ddd0b6;
+  background: #e6daf5;
 }
 .death-card h2 {
   font-size: 24px;
@@ -366,7 +364,7 @@ kbd {
 .num {
   margin-right: 6px;
   font: 14px var(--mono);
-  color: #b0603f;
+  color: #c23a78;
 }
 .joke {
   font-size: 15px;
@@ -374,19 +372,19 @@ kbd {
 }
 .rook {
   font-size: 14px;
-  color: #6f5d4e;
+  color: #6a5590;
 }
 .stars {
   letter-spacing: 0.08em;
-  color: #c2782f;
+  color: #c4661a;
 }
 .log {
   font: 12px/1.45 var(--mono);
-  color: #6f5d4e;
+  color: #6a5590;
 }
 .bonus {
   font-weight: 700;
-  color: #b0603f;
+  color: #c23a78;
 }
 
 .board {
@@ -396,7 +394,6 @@ kbd {
 }
 /* Body properties: on death cards, as a discovery card, and on the board's shelf. */
 .body-sprite {
-  image-rendering: pixelated;
   flex: none;
 }
 .property {
@@ -405,12 +402,12 @@ kbd {
   gap: 10px;
   margin-top: 4px;
   padding: 6px 8px;
-  border-radius: 3px;
-  background: rgb(21 29 42 / 0.08);
+  border-radius: 10px;
+  background: rgb(58 30 140 / 0.09);
 }
 .property.new {
-  background: #e4f1ee;
-  box-shadow: inset 0 0 0 1px #8fc9c4;
+  background: #ddf8fb;
+  box-shadow: inset 0 0 0 1px #6fd2e0;
 }
 .property p {
   display: grid;
@@ -421,10 +418,10 @@ kbd {
   font: 11px var(--mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6b6255;
+  color: #6a5590;
 }
 .property.new .property-top {
-  color: #2f7a73;
+  color: #1d6f96;
 }
 .property b {
   font-size: 18px;
@@ -472,13 +469,13 @@ kbd {
   align-content: start;
   gap: 4px;
   padding: 10px 12px 12px;
-  border-radius: 3px;
+  border-radius: 12px;
   color: var(--ink);
-  background: #e7efe9;
-  box-shadow: inset 0 -3px 0 #b9c7bf;
+  background: #e9e4ff;
+  box-shadow: inset 0 -3px 0 #b8abf0;
 }
 .shelf li.locked {
-  background: #d9d3c6;
+  background: #cfc7ee;
   opacity: 0.85;
 }
 .shelf .line {
@@ -487,10 +484,10 @@ kbd {
 }
 .shelf .meta {
   font: 12px var(--mono);
-  color: #4d5a66;
+  color: #574a90;
 }
 .polaroids .leaves {
-  color: #2f7a73;
+  color: #1d6f96;
 }
 .polaroids {
   margin: 0;
@@ -506,9 +503,9 @@ kbd {
   gap: 4px;
   min-height: 132px;
   padding: 10px 12px 12px;
-  border-radius: 3px;
+  border-radius: 10px;
   color: var(--ink);
-  background: #f4ecd8;
+  background: #fff4dc;
 }
 .polaroids li:nth-child(odd) {
   transform: rotate(-0.8deg);
@@ -518,7 +515,7 @@ kbd {
 }
 .polaroids li.locked {
   color: var(--muted);
-  background: #102f30;
+  background: #21155f;
 }
 .polaroids li.twist {
   outline: 3px solid var(--sun);
@@ -556,7 +553,7 @@ kbd {
   font-size: 14px;
   line-height: 1.3;
   color: var(--ink);
-  background: #f4ecd8;
+  background: #fff4dc;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
   transform: translate(-50%, -100%);
 }
@@ -575,13 +572,13 @@ kbd {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #b0603f;
+  color: #c23a78;
 }
 .bubble.you b {
-  color: #4d7a9c;
+  color: #2c62b4;
 }
 
-.locked .num { color: #efbe86; }
+.locked .num { color: #ffc08a; }
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -600,7 +597,7 @@ kbd {
 }
 .text-button.danger {
   color: #fff;
-  background: #b5503c;
+  background: #d03a68;
 }
 .dark {
   position: absolute;
@@ -612,14 +609,14 @@ kbd {
   gap: 14px;
   padding: 24px;
   z-index: 1;
-  background: #0d0b0a;
+  background: #0d0630;
   text-align: center;
 }
 .dark p {
   max-width: 520px;
   font-size: 17px;
   line-height: 1.4;
-  color: #b9aa96;
+  color: #cfc7f5;
   animation: card-in 0.6s ease-out;
 }
 .dark b {
@@ -627,7 +624,7 @@ kbd {
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6f5d4e;
+  color: #6a5590;
 }
 .paper-reveal {
   width: min(560px, 100%);
@@ -644,11 +641,11 @@ kbd {
 .paper .half {
   padding: 10px 14px;
   color: var(--ink);
-  background: #f4ecd8;
+  background: #fff4dc;
   clip-path: polygon(0 0, 100% 0, 96% 20%, 100% 40%, 95% 60%, 100% 80%, 97% 100%, 0 100%);
 }
 .paper .rook-half {
-  background: #fffaf0;
+  background: #ffffff;
   clip-path: polygon(3% 0, 100% 0, 100% 100%, 4% 100%, 0 80%, 5% 60%, 0 40%, 4% 20%);
   animation: paper-in 0.8s ease-out;
 }
@@ -659,7 +656,7 @@ kbd {
   }
 }
 .death-card.twist {
-  outline-color: #8fbfb3;
+  outline-color: #6fd2e0;
 }
 
 .guide {
@@ -680,7 +677,7 @@ kbd {
   height: min(29dvh, 260px);
   object-fit: cover;
   object-position: 50% 40%;
-  border-bottom: 3px solid #ecba66;
+  border-bottom: 3px solid #ffc93c;
 }
 .welcome .guide-content {
   font-size: 18px;
@@ -860,7 +857,7 @@ kbd {
   .touch-actions button {
     width: clamp(62px, 19vw, 90px);
     min-height: 52px;
-    border: 1px solid #98bca2;
+    border: 1px solid #8a74f0;
     border-bottom-width: 3px;
     border-radius: 9px;
     background: var(--surface);
@@ -870,9 +867,9 @@ kbd {
   }
 
   .touch-actions .touch-grab {
-    color: #232230;
-    background: #ffca69;
-    border-color: #b97e5d;
+    color: #1b1250;
+    background: #ffd04f;
+    border-color: #e0853c;
   }
 
   .touch-actions button:active {
@@ -898,10 +895,10 @@ kbd {
   }
 
   .dpad button {
-    border: 1px solid #98bca2;
+    border: 1px solid #8a74f0;
     border-bottom-width: 3px;
     border-radius: 8px;
-    background: rgb(17 59 57 / 89%);
+    background: rgb(42 28 120 / 89%);
     color: var(--paper);
     font: 22px/1 var(--mono);
     -webkit-tap-highlight-color: transparent;
@@ -909,7 +906,7 @@ kbd {
 
   .dpad button[data-pressed="true"] {
     border-color: var(--teal);
-    background: #387960;
+    background: #4f3bc0;
     transform: translateY(1px);
   }
 
@@ -969,15 +966,6 @@ kbd {
   .touch-actions button { width: 58px; }
   .board-btn { font-size: 12px; padding-inline: 4px; }
   .top-actions .square { width: 40px; }
-}
-
-.loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font: 600 18px var(--pixel);
-  background: var(--ink);
 }
 
 /* Keep the first reaction clear of the discovery card on short screens. */

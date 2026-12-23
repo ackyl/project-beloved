@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { command, tick, type Game } from "../game/simulation";
 import { STEP } from "../game/balance";
-import { DETAIL, loadArt } from "../rendering/art";
 import { scene } from "../rendering/drawWorld";
+
+/** Widest the canvas gets, in device pixels. Keeps very large screens smooth. */
+const MAX_PIXELS = 2880;
 
 /** Fixed-step loop: requestAnimationFrame is the clock, the simulation runs at 60 Hz. */
 export function GameCanvas({
@@ -16,7 +18,6 @@ export function GameCanvas({
   reduced: boolean;
   onFrame: () => void;
 }) {
-  const [status, setStatus] = useState("Growing the gardens…");
   const ref = useRef<HTMLCanvasElement>(null),
     latest = useRef({ paused, reduced, onFrame });
   latest.current = { paused, reduced, onFrame };
@@ -24,24 +25,24 @@ export function GameCanvas({
     const canvas = ref.current!,
       ctx = canvas.getContext("2d")!,
       viewport = canvas.parentElement!,
-      art = loadArt(),
-      draw = scene(art);
-    let disposed = false;
+      draw = scene();
     let id = 0,
       last = 0,
       acc = 0,
-      active = document.hasFocus();
+      active = document.hasFocus(),
+      scale = 1;
     const resize = () => {
       const { width, height } = viewport.getBoundingClientRect();
-      // Keep the street, both stories and the roof in frame on desktop.
-      const worldHeight = height < 500 ? 238 : 304;
-      const scale = Math.max(height / worldHeight, width / 730, 0.1);
-      const w = Math.ceil(width / scale) * DETAIL;
-      const h = Math.ceil(height / scale) * DETAIL;
+      // Keep the street and both storeys in frame on desktop.
+      const worldHeight = height < 500 ? 238 : 280;
+      const zoom = Math.max(height / worldHeight, width / 730, 0.1);
+      // Vector art is drawn at the screen's own resolution, within reason.
+      const density = Math.min(window.devicePixelRatio || 1, 2, MAX_PIXELS / Math.max(1, width));
+      const w = Math.max(1, Math.round(width * density));
+      const h = Math.max(1, Math.round(height * density));
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
-      ctx.setTransform(DETAIL, 0, 0, DETAIL, 0, 0);
-      ctx.imageSmoothingEnabled = true;
+      scale = zoom * density;
     };
     const observer = new ResizeObserver(resize);
     observer.observe(viewport);
@@ -65,20 +66,13 @@ export function GameCanvas({
         }
       } else acc = 0;
       last = now;
-      draw(ctx, game, latest.current.reduced);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      draw(ctx, game, latest.current.reduced, scale);
       latest.current.onFrame();
       id = requestAnimationFrame(frame);
     };
-    // A returning player can skip the guide. Wait for every layer before ticking.
-    Promise.all(Object.values(art).map(image => image.decode())).then(() => {
-      if (disposed) return;
-      setStatus("");
-      id = requestAnimationFrame(frame);
-    }, () => {
-      if (!disposed) setStatus("The neighborhood couldn’t load. Reload to try again.");
-    });
+    id = requestAnimationFrame(frame);
     return () => {
-      disposed = true;
       cancelAnimationFrame(id);
       observer.disconnect();
       window.removeEventListener("resize", resize);
@@ -88,9 +82,6 @@ export function GameCanvas({
     };
   }, [game]);
   return (
-    <>
-      <canvas ref={ref} aria-label="Side view of the block, including the walk-up, the street and the scrapyard." />
-      {status && <p className="loading" role="status">{status}</p>}
-    </>
+    <canvas ref={ref} aria-label="Side view of the block, including the walk-up, the street and the scrapyard." />
   );
 }

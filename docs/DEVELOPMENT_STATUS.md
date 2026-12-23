@@ -4,6 +4,15 @@
 
 **v0.3, Every Death Leaves a Tool** now has a [solarpunk visual pass](VISUAL_DIRECTION.md). The authored level, all five body properties, simulation rules and version 2 saves are unchanged.
 
+### Vector forest and rigged android, December 23, 2026
+
+- Redrew the whole game in code as glossy vector art: a violet and gold enchanted forest that keeps the solar panels, turbines, gardens and machines. See [Visual direction](VISUAL_DIRECTION.md). The generated WebP sheets, menu hero image, Pixelify Sans and the pixel renderer are gone. The canvas now draws at device resolution.
+- Gave the android a skeleton with inverse kinematics, blended clips and secondary motion. Limbs come off on death, stay missing on old bodies, and an arm can pop off and reel back after a hard landing or bonk. This is presentation only: the level, rules, saves and `src/game/` are unchanged.
+- Recolored the menu, guide, HUD, cards and Death Board. The menu and guide art are live scenes.
+- Passed TypeScript, all 148 Vitest checks in 11 files and the production build. New rig tests cover foot placement, bone length, foot sliding, lost limbs and loose limb physics. The panorama tests were replaced by one for the parallax layers, so nothing now tests that the backdrop covers every map corner.
+- Checked the production build in headless Chromium at 1280 × 720 and emulated touch at 667 × 375 and 568 × 320: menu, start, running and jumping, with no errors or failed requests. In the development build, checked climbing, carrying, throwing, the arm coming off and returning, a canal death and reprint, the dark rebuild, the party, the powered lift and fan, all five body types, reduced motion, and that portrait stops the clock.
+- Frame times held at 16.7 ms with a 16.8 ms worst case in two scripted runs at 1280 × 720. An earlier run had one 633 ms frame that did not recur. Slower computers, real phones, Safari and Firefox were not checked, and nobody has playtested it.
+
 ### Playtest notes and magnet re-check, December 19, 2026
 
 - Added **Copy playtest notes** to the pause menu. `src/game/playtest.ts` logs the session from game events: first spring body and bounce, powering the lift and fan, reaching the loft, each new death and the twist, with minutes and seconds of play, and lists the milestones not reached. These are the questions in the implementation plan's next steps.
@@ -12,11 +21,11 @@
 
 ### Solarpunk visual pass, December 19, 2026
 
-- Replaced the alloy walk-up and dusk skyline with a sunlit city panorama, garden loggia, shaded workshop, layered planting and solar hardware. The [asset notes](ART_SOURCES.md) record the sources. The six WebP images occupy about 2.3 MB on disk including the opening illustration.
-- Redrew the ceramic android and transformed bodies, updated machinery and added a Use pointer. Revised the guide, corner HUD, fonts, touch layout, board and cards. The current favicon is the sprouting helmet. The reference image informed the materials and composition. The playable map and the 25-discovery total come from the existing game.
+- Replaced the alloy walk-up and dusk skyline with a sunlit city panorama, garden loggia, shaded workshop, layered planting and solar hardware. The six WebP images occupy about 2.3 MB on disk including the opening illustration.
+- Redrew the ceramic android and transformed bodies, updated machinery and added a Use pointer. Revised the guide, corner HUD, fonts, touch layout, board and cards. The reference image informed the materials and composition. The playable map and the 25-discovery total come from the existing game.
 - Passed TypeScript, all 139 Vitest checks in nine files and the production build. Replaced the old procedural skyline test with coverage for panorama movement and coverage of the viewport at every map corner.
 - Checked the local production preview in Chromium with keyboard input at 1536 × 864 and emulated touch at 667 × 375. Opened the guide, walked to the service station, discovered Wound Too Tight, opened the Death Board, paused, resumed and reloaded with the spring and attempt count preserved. Checked the 375 × 667 portrait prompt and return to landscape. No failed requests or browser errors in these runs.
-- In development, inspected the roof, west street, workshop, market and scrapyard, including reduced motion. Checked the guide, action buttons and discovery card at 568 × 320. The simulation tick stayed fixed in portrait. Staged all five body types to inspect them together in the world and on the shelf. The [production screenshot](solarpunk-gameplay.png) uses a temporary test save.
+- In development, inspected the roof, west street, workshop, market and scrapyard, including reduced motion. Checked the guide, action buttons and discovery card at 568 × 320. The simulation tick stayed fixed in portrait. Staged all five body types to inspect them together in the world and on the shelf. 
 - Physical touch devices, Safari and Firefox were not checked. The full sequence through the twist was covered by the existing simulation tests and was not replayed end to end in the browser during this pass.
 
 ## Milestones
@@ -34,7 +43,7 @@
 
 **Garden Steps soundtrack.** An original 40.85-second instrumental loop now plays behind the game. Chromium production preview checks covered playback after Start, a single looping source, saved mute preference, and suspension and resumption across portrait rotation. Typecheck, all 139 tests, and the production build passed.
 
-**Main menu.** The opening screen uses generated [hero art](../public/menu-hero.jpg), the game title, Start, and three quick instructions. ImageGen brief: A sunlit solarpunk rooftop with a ceramic android, spare shell, and spring. Verified the menu and launch in the Chromium production preview at 1280×720, 667×375, and 568×320, including the portrait prompt, return to landscape, and reload. Typecheck, all 138 tests, and the production build passed.
+**Main menu.** The opening screen used generated hero art (since replaced), the game title, Start, and three quick instructions. ImageGen brief: A sunlit solarpunk rooftop with a ceramic android, spare shell, and spring. Verified the menu and launch in the Chromium production preview at 1280×720, 667×375, and 568×320, including the portrait prompt, return to landscape, and reload. Typecheck, all 138 tests, and the production build passed.
 
 **Landscape play.** Chromium touch emulation checked the rotate prompt at 375×667 and resumed the same game at 667×375 and 568×320. The simulation and keyboard commands stayed stopped in portrait, held movement cleared, and an open pause menu returned in landscape. Typecheck, all 138 tests, and the production build passed.
 
@@ -76,7 +85,7 @@ These results are for the original v0.2 slice, before the later visual refresh a
 - **Rider carrying is simple.** Lifts and rising bodies carry what stands on them, but a lift is a one-way top: it passes through anything under it rather than pushing it.
 - **Magnets** only stick when they are in the air beside metal; a magnetized body resting on the ground next to a wall stays loose. Saved stuck magnets are re-checked against the metal on load (since the December 19 playtest-notes change).
 - **Bas's fetch** is all-or-nothing for stranded bodies, and *stranded* is a height heuristic (more than 4.6 tiles above anything to stand on), so a magnet staircase you can still climb may count.
-- **The bodies shelf** draws its sprites in a small canvas per card; there is no animation there.
+- **The bodies shelf** draws its bodies in a small canvas per card; there is no animation there.
 - **Sounds** for springs, magnets, sockets and discoveries are synthesized and were not listened to, only checked to run without errors.
 
 
@@ -84,7 +93,7 @@ These results are for the original v0.2 slice, before the later visual refresh a
 
 - **Not playtested by a person.** All tunables, the twist threshold (12 unique deaths), and the joke and line writing are first drafts.
 - **Not played from scratch in a browser.** The full natural run to the twist (12 different deaths) was only covered by automated tests. The browser check started from a seeded save.
-- **Art is drawn in code.** The main environment, android and four neighbours have dedicated pixel art. Some secondary props use simpler shapes.
+- **Art is drawn in code.** See [Art sources](ART_SOURCES.md).
 - **Bas carting bodies away** shows only as a speech bubble. There is no cart animation.
 - **Audio** is basic synthesized cues. Audible output was not checked, only that nothing errors.
 - **Speech bubbles** follow neighbours but can overlap each other or the death card when several people talk at once.

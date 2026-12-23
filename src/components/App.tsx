@@ -15,6 +15,7 @@ import { Sound } from "../game/sound";
 import { TouchControls } from "./TouchControls";
 import { HowToPlay } from "./HowToPlay";
 import { GameCanvas } from "./GameCanvas";
+import { SceneArt } from "./SceneArt";
 import { Icon } from "./Icon";
 import { DeathCard, PropertyNote } from "./DeathCard";
 import { TRAIT_ORDER, type TraitId } from "../game/data/traits";
@@ -24,7 +25,7 @@ import { newPlaytest, report, track } from "../game/playtest";
 import { PAPER } from "../game/twist";
 import { NEIGHBOURS } from "../game/data/neighbours";
 import { view } from "../rendering/drawWorld";
-import { T } from "../rendering/scenery";
+import { T } from "../rendering/vector";
 import { centerX } from "../game/physics";
 import "../styles/menu.css";
 
@@ -55,7 +56,7 @@ function storage(): Store | null {
 function MainMenu({ start }: { start: () => void }) {
   return (
     <main className="main-menu" aria-labelledby="main-menu-title">
-      <img className="menu-hero" src="/menu-hero.jpg" width="1440" height="960" alt="A small android and a discarded shell on a sunny rooftop between solar panels and gardens." />
+      <SceneArt kind="menu" className="menu-hero" label="A small android on golden moss beneath a dripping golden tree, with a few of its old bodies nearby and a glowing violet forest behind." />
       <div className="menu-copy">
         <p className="menu-series">Project Beloved</p>
         <h1 id="main-menu-title">Every Death is a Toll</h1>
@@ -348,7 +349,7 @@ export function App() {
       const n = g.level.neighbours.find((n) => n.id === who);
       const p = g.player;
       const x = n ? n.x : centerX(p),
-        y = n ? n.y - 1.92 : p.y - 0.4;
+        y = n ? n.y - 2.35 : p.y - 0.95;
       (el as HTMLElement).style.setProperty("--speaker-x", (((x * T - view.camX) / view.w) * 100).toFixed(2) + "%");
       (el as HTMLElement).style.setProperty("--speaker-y", (((y * T - view.camY) / view.h) * 100).toFixed(2) + "%");
     }
@@ -357,7 +358,7 @@ export function App() {
   if (portrait) {
     return (
       <main className="rotate-screen">
-        <img src="/art/beloved.svg" alt="" width="60" height="50" />
+        <img src="/art/beloved.svg" alt="" width="64" height="72" />
         <h1>Rotate to play</h1>
         <p>Turn your device to landscape.</p>
       </main>
@@ -381,7 +382,7 @@ export function App() {
     <main className={reduced ? "reduce-motion" : ""}>
       <header className="topbar" inert={paused}>
         <div className="identity">
-          <img width="42" height="35" src="/art/beloved.svg" alt="" />
+          <img width="36" height="40" src="/art/beloved.svg" alt="" />
           <div>
             <h1 className="wordmark" aria-label="Project Beloved">Beloved</h1>
             <p className="status" aria-live="polite">

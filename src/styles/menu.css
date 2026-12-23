@@ -1,19 +1,19 @@
 .main-menu {
-  --menu-background: #192c24;
-  --menu-color: #fff2d5;
-  --menu-muted: #e2dfc8;
-  --menu-accent: #f6ce80;
-  --menu-button-ink: #242a1b;
-  --menu-line: #9c9a685e;
-  --menu-radius: 6px;
-  --menu-label: var(--mono);
+  --menu-background: #1b1250;
+  --menu-color: #fff4dc;
+  --menu-muted: #dcd6ff;
+  --menu-accent: #ffd04f;
+  --menu-button-ink: #1b1250;
+  --menu-line: #a48dff66;
+  --menu-radius: 14px;
+  --menu-label: Barlow, system-ui, sans-serif;
   --menu-heading: Barlow, system-ui, sans-serif;
   --menu-body: Barlow, system-ui, sans-serif;
   --menu-weight: 700;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  justify-items: end;
   align-items: center;
-  gap: clamp(1rem, 4vw, 4.5rem);
   height: 100dvh;
   padding: max(1rem, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
@@ -23,16 +23,22 @@
   color: var(--menu-color);
 }
 .menu-hero {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: min(72dvh, 43rem);
-  object-fit: cover;
-  border: 1px solid var(--menu-line);
-  border-radius: var(--menu-radius);
-  image-rendering: auto;
+  height: 100%;
+}
+/* Deepens the forest behind the words. */
+.main-menu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 38%, rgb(27 14 88 / 78%) 66%, rgb(27 14 88 / 90%));
 }
 .menu-copy {
-  max-width: 31rem;
+  position: relative;
+  z-index: 1;
+  width: min(31rem, 44vw);
   min-width: 0;
 }
 .menu-series {
@@ -91,10 +97,7 @@
   font: 400 clamp(0.75rem, min(1.65vw, 3.6dvh), 1.05rem) / 1.3 var(--menu-body);
 }
 @media (max-height: 450px) {
-  .main-menu {
-    gap: clamp(0.75rem, 3vw, 1.5rem);
-  }
-  .menu-hero {
-    height: 82dvh;
+  .menu-copy {
+    width: 48vw;
   }
 }
