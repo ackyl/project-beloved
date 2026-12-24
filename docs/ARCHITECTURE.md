@@ -19,7 +19,11 @@ src/
     BodySprite.tsx     a transformed body drawn with the world's art
     SceneArt.tsx       live canvas illustration for the menu and guide
     HowToPlay.tsx       illustrated guide available from Pause
-    TouchControls.tsx  On-screen D-pad and action buttons
+    TouchControls.tsx  floating joystick and action buttons
+    useTouch.ts        decides when the touch layout is on
+    SkinPicker.tsx     the four skins, on the menu and in Pause
+    Portrait.tsx       the current hero, small
+    useSkin.ts         the skin as React state, and as data-skin on the page
     Icon.tsx
   game/              simulation, free of React and DOM (except sound.ts)
     balance.ts         tunables
@@ -56,9 +60,20 @@ src/
     decor.ts           street furniture and neighbours' things
     machinery.ts       replicator, tram, compactor, crane, lift, fan, loose props
     neighbours.ts      the four residents
-    drawWorld.ts       camera and draw order
-  styles/main.css
+    drawWorld.ts       camera, draw order and the change of skin
+    skins/
+      index.ts           which skin is on, and remembering it
+      skin.ts            what a skin must provide
+      solarpunk.ts       wraps the art above
+      porcelain.ts, jungle.ts, noir.ts
+      clay.ts            the clay creature
+      walker.ts          the four-legged automaton shared by jungle and noir
+      stage.ts           lays a skin's surfaces over the level
+      fittings.ts        machines and props built from a skin's materials
+      kit.ts             grain, felt, clay and glaze textures
+  styles/main.css      layout, and colors as variables
   styles/menu.css
+  styles/skins.css     each skin's values for those variables
   tests/
 ```
 
@@ -96,14 +111,15 @@ src/
 
 ## Presentation and input
 
-The main menu shows a staged corner of the block, drawn live by `SceneArt`, and a quick how-to. Start enters the block with the saved game if one exists. Keyboard and touch feed the same movement and action commands. The right D-pad supplies directional input and the left buttons supply Grab / Throw and Use. The longer illustrated guide is available from Pause.
+The main menu shows a staged corner of the block, drawn live by `SceneArt`, and a quick how-to. Start enters the block with the saved game if one exists. Keyboard and touch feed the same movement and action commands. The joystick on the left supplies directions, and the buttons on the right supply Use, Grab / Throw and Jump. The longer illustrated guide is available from Pause.
 
 - Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), and Esc to pause from anywhere.
 - Start unlocks Web Audio and starts the local score if audio is enabled. Music and cues share the speaker toggle and suspend in portrait or when the page loses focus.
 - Death cards are announced through a polite live region.
-- **Canvas.** Each tile spans 16 world units. GameCanvas draws at device resolution, up to 2880 pixels wide, and shows 280 units vertically on desktop and 238 on short screens. There are no world images to load.
+- **Canvas.** Each tile spans 16 world units. GameCanvas draws at device resolution, up to 2880 pixels wide, and shows 280 units vertically on desktop and 196 on short screens. There are no world images to load.
 - **Scenery.** Still scenery is painted once into 512-pixel cells as they come into view, with one cell ahead of the camera per frame. Machines, bodies, neighbours, lights and effects are drawn every frame. The DOM positions dialogue using the shared camera in world units.
 - **Rig.** A pose is a set of joint angles. `rig.ts` turns a pose into bone positions, and inverse kinematics puts the feet where a clip asks. Stride phase follows distance travelled and the hips sink to suit the stride, so a planted foot stays still on the ground. The animator reads the simulation and never writes to it.
+- **Skins.** `drawWorld` and `Animator` paint through the current `Skin` and never name one. A skin supplies the backdrop, machines, props, neighbours, bodies, hero and a set of tones; it receives game state and must not change it. After a change, the old skin keeps playing while the new backdrop is painted for about 5 ms a frame, then a circle opens from the player. Reduced motion skips the circle. To add a skin, implement `Skin`, list it in `skins/index.ts` and add its colors to `skins.css`.
 - Development builds expose the live game as `window.__beloved` for console inspection. Production builds do not.
 
 ## Verification

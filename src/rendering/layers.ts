@@ -8,6 +8,21 @@ const CELL = 512;
 /** Paints everything that touches the given world rectangle. */
 export type Painter = (c: Brush, x0: number, y0: number, x1: number, y1: number) => void;
 
+/** While preparing, painting stops at `until` and whatever is missing is left for the next frame. */
+const pace = { until: Infinity, behind: false };
+
+/** Runs `draw` for its painting alone, for about `ms`. True once nothing it needs is missing. */
+export function prepare(ms: number, draw: () => void) {
+  pace.until = performance.now() + ms;
+  pace.behind = false;
+  try {
+    draw();
+  } finally {
+    pace.until = Infinity;
+  }
+  return !pace.behind;
+}
+
 export class Layer {
   private cells = new Map<string, { canvas: HTMLCanvasElement; used: number }>();
   private scale = 0;
@@ -22,6 +37,10 @@ export class Layer {
     const key = i + "," + j;
     let cell = this.cells.get(key);
     if (!cell) {
+      if (performance.now() > pace.until) {
+        pace.behind = true;
+        return null;
+      }
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = CELL;
       const c = canvas.getContext("2d")!,
@@ -53,8 +72,12 @@ export class Layer {
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
     for (let j = j0; j <= j1; j++)
-      for (let i = i0; i <= i1; i++) c.drawImage(this.cell(i, j), i * size - px, j * size - py, size, size);
+      for (let i = i0; i <= i1; i++) {
+        const cell = this.cell(i, j);
+        if (cell) c.drawImage(cell, i * size - px, j * size - py, size, size);
+      }
     c.restore();
+    if (pace.until < Infinity) return;
     // Paint at most one cell ahead of the camera each frame, and forget the stale ones.
     const ahead: [number, number][] = [];
     for (let j = j0; j <= j1; j++) ahead.push([i1 + 1, j], [i0 - 1, j]);

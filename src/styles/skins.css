@@ -1,0 +1,147 @@
+/* What each skin does to the page around the game. Midnight Solarpunk is the
+   default, in main.css. Nothing here may change layout beyond corner shapes:
+   the controls stay exactly where the player's thumbs left them. */
+
+:root[data-skin="porcelain"] {
+  color-scheme: light;
+  --page: #ece2cc;
+  --text: #3a2c28;
+  --muted: #72605a;
+  --surface: #faf4e6;
+  --line: #cdb99c;
+  --heading: #a94a33;
+  --eyebrow: #a94a33;
+  --info: #2b3f9e;
+  --sun: #b9523a;
+  --on-sun: #fff8ea;
+  --hover: #ecdcc0;
+  --track: #decdb0;
+  --scrim: 92 44 32;
+  --panel: rgb(251 246 233 / 96%);
+  --panel-edge: #b9523a;
+  --panel-line: #f3e3c4;
+  --panel-radius: 18px;
+  --dialog-line: #b9523a;
+  --dialog-radius: 26px;
+  --button-radius: 22px;
+  --prompt: #a94a33;
+  --alarm: #9c2f28;
+  --card: #fffaf0;
+  --ink: #3a2c28;
+  --card-muted: #7a665e;
+  --card-accent: #a94a33;
+  --card-info: #2b3f9e;
+  --card-stars: #a8620f;
+  --card-repeat: #eadfca;
+  --card-well: rgb(169 74 51 / 0.09);
+  --card-fresh: #e4e9f8;
+  --card-fresh-line: #7d8dcf;
+  --tile: #fffdf6;
+  --tile-edge: #c98a70;
+  --tile-locked: #dfd0b6;
+  --silhouette: #a68c74;
+  --unknown: #e2d3b8;
+  --night: #2b1a17;
+  --night-text: #ecdcc4;
+}
+
+:root[data-skin="jungle"] {
+  --page: #101f74;
+  --text: #f6ead0;
+  --muted: #c3c9ea;
+  --surface: #17298a;
+  --line: #5162c2;
+  --heading: #d9e84e;
+  --eyebrow: #f0a45c;
+  --info: #7fdccf;
+  --sun: #cfe03a;
+  --on-sun: #1a2408;
+  --hover: #dccfae;
+  --track: #cdbf9d;
+  --scrim: 8 16 70;
+  --panel: rgb(243 232 208 / 96%);
+  --panel-edge: #6b3216;
+  --panel-line: #d9b57c;
+  --panel-radius: 7px;
+  --dialog-line: #c0622a;
+  --dialog-radius: 8px;
+  --button-radius: 6px;
+  --prompt: #1a2f9c;
+  --alarm: #b53a22;
+  --card: #f6ead0;
+  --ink: #2c1a10;
+  --card-muted: #77603f;
+  --card-accent: #ad4a1c;
+  --card-info: #1a2f9c;
+  --card-stars: #ad5a10;
+  --card-repeat: #dfcfa9;
+  --card-well: rgb(107 50 22 / 0.1);
+  --card-fresh: #e9efb4;
+  --card-fresh-line: #97a62c;
+  --tile: #f0e2c0;
+  --tile-edge: #c08a58;
+  --tile-locked: #c2b28f;
+  --silhouette: #8a7450;
+  --unknown: #0c175c;
+  --night: #0a1148;
+}
+
+:root[data-skin="noir"] {
+  --page: #212125;
+  --text: #f3e8cc;
+  --muted: #b9b4a8;
+  --surface: #2c2c31;
+  --line: #5c5a60;
+  --heading: #a5e2c6;
+  --eyebrow: #e3bd68;
+  --info: #a5e2c6;
+  --sun: #efcd7c;
+  --on-sun: #1c1a16;
+  --hover: #45444a;
+  --track: #45444a;
+  --scrim: 12 12 14;
+  --panel: rgb(31 31 35 / 94%);
+  --panel-edge: #121214;
+  --panel-line: #86703a;
+  --panel-radius: 3px;
+  --dialog-line: #b3944a;
+  --dialog-radius: 3px;
+  --button-radius: 2px;
+  --prompt: #efcd7c;
+  --alarm: #b04a2c;
+  --card: #efe4c8;
+  --ink: #232326;
+  --card-muted: #66625a;
+  --card-accent: #8c4a1c;
+  --card-info: #1f6a54;
+  --card-stars: #8c600f;
+  --card-repeat: #d6caac;
+  --card-well: rgb(35 35 38 / 0.09);
+  --card-fresh: #cfe8d6;
+  --card-fresh-line: #57a287;
+  --tile: #e6dabc;
+  --tile-edge: #a08a50;
+  --tile-locked: #a9a393;
+  --silhouette: #6d6a62;
+  --unknown: #1a1a1d;
+  --night: #0e0e10;
+}
+
+/* Jungle plates are pale over a dark page, so what sits on them needs dark words. */
+:root[data-skin="jungle"] :is(.identity, .top-actions, .legend, .prompt, .skin-name) {
+  --text: #2c1a10;
+  --muted: #77603f;
+  --info: #1a2f9c;
+  --sun: #b0501c;
+  --line: #cbb083;
+  --surface: #fff7e2;
+  color: var(--text);
+}
+:root[data-skin="jungle"] :is(.prompt, .skin-name) {
+  color: var(--prompt);
+}
+:root[data-skin="noir"] .main-menu h1,
+:root[data-skin="noir"] .dialog h2:not(.paper) {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}

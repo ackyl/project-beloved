@@ -22,40 +22,40 @@ export function hash(a: number, b = 0) {
 }
 
 export const palette = {
-  ink: "#1a1040",
-  night: "#241a66",
+  ink: "#0d1617",
+  night: "#152425",
   // Violet stone.
-  stoneLight: "#6a4be0",
-  stone: "#4a2fb4",
-  stoneDark: "#2f1c80",
-  stoneDeep: "#1e1258",
-  pebble: "#d9b28c",
-  pebbleDark: "#9a6f78",
+  stoneLight: "#2e565b",
+  stone: "#263f42",
+  stoneDark: "#192c2e",
+  stoneDeep: "#111e20",
+  pebble: "#a68762",
+  pebbleDark: "#816369",
   // Golden moss: always the top of something you can stand on.
-  moss: "#ffc93c",
-  mossLight: "#ffe98a",
-  mossDark: "#f58a3c",
+  moss: "#eab741",
+  mossLight: "#f1d184",
+  mossDark: "#a97639",
   // Magic and power.
-  glow: "#6ff6ff",
-  teal: "#22c3d6",
-  tealDark: "#146a9c",
-  steel: "#2b6fb0",
-  steelDark: "#1c3f86",
+  glow: "#57e4c3",
+  teal: "#2c5d5f",
+  tealDark: "#1e4344",
+  steel: "#2b4f50",
+  steelDark: "#1a2d30",
   // Leaves and flowers.
-  pink: "#ff6fb5",
-  magenta: "#c03be0",
-  leaf: "#4be0a4",
-  leafDark: "#1c8f94",
+  pink: "#cb8c62",
+  magenta: "#2b5457",
+  leaf: "#3c7d49",
+  leafDark: "#27715f",
   // Wood and copper.
-  bark: "#5a2a6b",
-  barkDark: "#371850",
-  copper: "#f0935a",
-  copperDark: "#a84a5c",
-  cream: "#fff4dc",
-  red: "#ff5d6c",
+  bark: "#1b2829",
+  barkDark: "#121d1e",
+  copper: "#b28042",
+  copperDark: "#864a55",
+  cream: "#f9ebca",
+  red: "#e54755",
 };
 
-export const cloth = ["#ff8fb8", "#ffd166", "#6fe3e8", "#fff0d4", "#a98bff"];
+export const cloth = ["#d19a75", "#eec565", "#5bccb1", "#f8e8c3", "#81c2ba"];
 
 /** Fills the current path, or a list of points, as a polygon. */
 export function poly(c: Brush, fill: string | CanvasGradient, points: number[]) {
@@ -138,11 +138,11 @@ export function glow(c: Brush, x: number, y: number, r: number, rgb: string, str
 
 /** The glass wisps that drift through the block. */
 export function orb(c: Brush, x: number, y: number, r: number, strength = 1) {
-  glow(c, x, y, r * 4, "90,240,255", 0.5 * strength);
+  glow(c, x, y, r * 4, "48,142,145", 0.5 * strength);
   const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, 0, x, y, r);
-  g.addColorStop(0, "#e9ffff");
-  g.addColorStop(0.45, "#5cecff");
-  g.addColorStop(1, "#1787d8");
+  g.addColorStop(0, "#b1f2e3");
+  g.addColorStop(0.45, "#318f92");
+  g.addColorStop(1, "#285c5e");
   dot(c, x, y, r, g);
   dot(c, x - r * 0.35, y - r * 0.4, r * 0.24, "#ffffff");
 }

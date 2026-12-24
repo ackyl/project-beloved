@@ -1,8 +1,8 @@
 # Art sources
 
-All artwork is original and drawn in code with Canvas 2D paths under [src/rendering](../src/rendering/). The game loads no image files for the world, menu or guide. The only image asset is the sprouting helmet in [beloved.svg](../public/art/beloved.svg), used as the favicon, in the HUD and on the rotate prompt.
+All artwork is original and drawn in code with Canvas 2D paths under [src/rendering](../src/rendering/). The game loads no image files for the world, menu or guide. The only image asset is the sprouting helmet in [beloved.svg](../public/art/beloved.svg), used as the favicon. Felt, paper, clay and glaze textures are generated at run time.
 
-A user-supplied picture of a glossy vector fantasy forest guided the palette and mood: indigo and magenta woods, dripping golden moss, violet rock and cyan lights. Nothing from it is included in the game.
+User-supplied pictures guided the art. A glossy vector fantasy forest set the drawing style, a dark teal midnight forest set the Midnight Solarpunk palette, and a three-page concept PDF set the Clay & Porcelain, Jungle Automaton and Noir Automaton skins. Nothing from them is included in the game.
 
 Barlow and Space Mono are bundled in [public/fonts](../public/fonts/) with their licenses.
 

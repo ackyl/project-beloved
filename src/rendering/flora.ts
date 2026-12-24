@@ -24,7 +24,7 @@ function scales(c: Brush, points: [number, number, number][], color: string) {
 /** The golden dripping tree: about 76 units tall and 72 wide at scale 1. */
 export function goldTree(c: Brush, x: number, y: number, s = 1) {
   at(c, x, y, s, () => {
-    glow(c, -4, -46, 58, "255,196,80", 0.32);
+    glow(c, -4, -46, 58, "67,137,51", 0.32);
     // Trunk, coiled round itself.
     c.beginPath();
     c.moveTo(-19, 1);
@@ -36,14 +36,14 @@ export function goldTree(c: Brush, x: number, y: number, s = 1) {
     c.bezierCurveTo(13, -15, 4, -13, 7, -7);
     c.bezierCurveTo(9, -3, 16, -2, 21, 1);
     c.closePath();
-    c.fillStyle = vertical(c, -48, 0, "#5b2ba0", "#35177a", "#1f0f55");
+    c.fillStyle = vertical(c, -48, 0, "#22393b", "#172a2c", "#101d1e");
     c.fill();
     c.beginPath();
     c.moveTo(9, -22);
     c.bezierCurveTo(19, -22, 22, -28, 21, -38);
     c.moveTo(-10, -38);
     c.bezierCurveTo(-18, -42, -20, -47, -19, -53);
-    c.strokeStyle = "#3f1c86";
+    c.strokeStyle = "#1a2e30";
     c.lineWidth = 3.4;
     c.lineCap = "round";
     c.stroke();
@@ -51,12 +51,12 @@ export function goldTree(c: Brush, x: number, y: number, s = 1) {
     c.moveTo(-13, -2);
     c.bezierCurveTo(-9, -8, -13, -14, -5, -17);
     c.bezierCurveTo(4, -20, 9, -19, 8, -27);
-    c.strokeStyle = "#7b4ad0";
+    c.strokeStyle = "#2f4f52";
     c.lineWidth = 1.3;
     c.stroke();
     for (const [gx, gy, r] of [[-9, -6, 1.9], [-2, -10, 1.3], [3, -3.5, 1.7], [-3, -2.5, 1.2], [8, -24, 1.1]]) {
-      glow(c, gx, gy, r * 4, "80,240,255", 0.55);
-      dot(c, gx, gy, r * 0.75, "#7ff6ff", r);
+      glow(c, gx, gy, r * 4, "47,138,141", 0.55);
+      dot(c, gx, gy, r * 0.75, "#63e6c7", r);
     }
     // Main crown: one heavy drape of leaves, melting down the left.
     c.beginPath();
@@ -71,17 +71,17 @@ export function goldTree(c: Brush, x: number, y: number, s = 1) {
     c.bezierCurveTo(-30, -4, -35, -6, -36, -13);
     c.closePath();
     const crown = c.createLinearGradient(-20, -76, 6, -20);
-    crown.addColorStop(0, "#fff08a");
-    crown.addColorStop(0.3, "#ffc93c");
-    crown.addColorStop(0.75, "#ff9f38");
-    crown.addColorStop(1, "#f0703f");
+    crown.addColorStop(0, "#5ba13b");
+    crown.addColorStop(0.3, "#428130");
+    crown.addColorStop(0.75, "#265d36");
+    crown.addColorStop(1, "#295636");
     c.fillStyle = crown;
     c.fill();
-    scales(c, [[-22, -58, 7], [-9, -64, 7], [5, -62, 7], [17, -57, 6], [-28, -44, 6], [-15, -50, 7], [-1, -53, 7], [12, -52, 6], [-29, -30, 6], [-24, -22, 5]], "rgba(232,105,40,.55)");
+    scales(c, [[-22, -58, 7], [-9, -64, 7], [5, -62, 7], [17, -57, 6], [-28, -44, 6], [-15, -50, 7], [-1, -53, 7], [12, -52, 6], [-29, -30, 6], [-24, -22, 5]], "rgba(38,76,49,.55)");
     c.beginPath();
     c.moveTo(-28, -56);
     c.bezierCurveTo(-23, -69, -12, -72, -3, -71);
-    c.strokeStyle = "rgba(255,255,230,.8)";
+    c.strokeStyle = "rgba(124,191,81,.8)";
     c.lineWidth = 2;
     c.stroke();
     // Second crown on the right branch.
@@ -93,11 +93,11 @@ export function goldTree(c: Brush, x: number, y: number, s = 1) {
     c.bezierCurveTo(25, -24, 22, -29, 19, -26);
     c.bezierCurveTo(17, -16, 13, -17, 12, -22);
     c.closePath();
-    c.fillStyle = vertical(c, -44, -18, "#ffe06a", "#ff9a3a");
+    c.fillStyle = vertical(c, -44, -18, "#509437", "#265d37");
     c.fill();
-    scales(c, [[20, -35, 4], [28, -34, 4]], "rgba(232,105,40,.55)");
+    scales(c, [[20, -35, 4], [28, -34, 4]], "rgba(38,76,49,.55)");
     for (const [dx, dy, len] of [[-32, -8, 7], [-24, -10, 10], [31, -27, 13], [20, -27, 6], [18, -45, 6]])
-      line(c, "#ffb63d", 0.8, [dx, dy, dx, dy + len]);
+      line(c, "#3d8130", 0.8, [dx, dy, dx, dy + len]);
   });
 }
 
@@ -172,7 +172,7 @@ export function fern(c: Brush, x: number, y: number, s: number, light = palette.
 }
 
 /** Tall grass-like glow reeds. */
-export function reeds(c: Brush, x: number, y: number, s: number, seed: number, color = "#ff8fd0") {
+export function reeds(c: Brush, x: number, y: number, s: number, seed: number, color = "#e8d37e") {
   for (let i = 0; i < 5; i++) {
     const dx = (i - 2) * s * 0.16,
       h = s * mix(0.6, 1.1, hash(seed, i)),
@@ -180,22 +180,22 @@ export function reeds(c: Brush, x: number, y: number, s: number, seed: number, c
     c.beginPath();
     c.moveTo(x + dx, y);
     c.quadraticCurveTo(x + dx, y - h * 0.6, x + dx + bend, y - h);
-    c.strokeStyle = "#3f9fb8";
+    c.strokeStyle = "#345556";
     c.lineWidth = Math.max(0.6, s * 0.035);
     c.stroke();
-    glow(c, x + dx + bend, y - h, s * 0.22, "255,150,220", 0.45);
+    glow(c, x + dx + bend, y - h, s * 0.22, "233,213,131", 0.45);
     dot(c, x + dx + bend, y - h, s * 0.06, color, s * 0.09);
   }
 }
 
-export function mushroom(c: Brush, x: number, y: number, s: number, cap = "#ff6fb5", under = "#7a2bb0") {
+export function mushroom(c: Brush, x: number, y: number, s: number, cap = "#e4cb65", under = "#243e40") {
   c.beginPath();
   c.moveTo(x - s * 0.12, y);
   c.quadraticCurveTo(x - s * 0.02, y - s * 0.4, x - s * 0.08, y - s * 0.7);
   c.lineTo(x + s * 0.1, y - s * 0.7);
   c.quadraticCurveTo(x + s * 0.08, y - s * 0.3, x + s * 0.16, y);
   c.closePath();
-  c.fillStyle = "#e8c9ff";
+  c.fillStyle = "#a3d3cc";
   c.fill();
   dot(c, x, y - s * 0.66, s * 0.46, under, s * 0.12);
   c.beginPath();
@@ -204,7 +204,7 @@ export function mushroom(c: Brush, x: number, y: number, s: number, cap = "#ff6f
   c.quadraticCurveTo(x, y - s * 0.8, x - s * 0.52, y - s * 0.66);
   c.fillStyle = vertical(c, y - s * 1.1, y - s * 0.6, cap, under);
   c.fill();
-  for (const [dx, dy, r] of [[-0.2, 0.86, 0.06], [0.06, 0.96, 0.05], [0.26, 0.82, 0.05]]) dot(c, x + dx * s, y - dy * s, r * s, "#fff1b8");
+  for (const [dx, dy, r] of [[-0.2, 0.86, 0.06], [0.06, 0.96, 0.05], [0.26, 0.82, 0.05]]) dot(c, x + dx * s, y - dy * s, r * s, "#61b342");
 }
 
 /** Solarpunk's sunflower: the petals are little solar panels. */
@@ -212,7 +212,7 @@ export function solarBloom(c: Brush, x: number, y: number, h: number, face = -0.
   c.beginPath();
   c.moveTo(x, y);
   c.quadraticCurveTo(x - h * 0.08, y - h * 0.5, x + h * 0.02, y - h * 0.8);
-  c.strokeStyle = "#1f8c9a";
+  c.strokeStyle = "#234445";
   c.lineWidth = h * 0.05;
   c.lineCap = "round";
   c.stroke();
@@ -226,24 +226,24 @@ export function solarBloom(c: Brush, x: number, y: number, h: number, face = -0.
   for (let i = 0; i < 7; i++) {
     c.save();
     c.rotate((i * TAU) / 7);
-    box(c, r * 0.28, -r * 0.36, r * 0.86, r * 0.72, r * 0.2, "#1a49b8");
-    box(c, r * 0.34, -r * 0.29, r * 0.74, r * 0.58, r * 0.15, i % 2 ? "#4fb4ff" : "#3a93f8");
-    line(c, "#c4f1ff", r * 0.06, [r * 0.71, -r * 0.24, r * 0.71, r * 0.24]);
+    box(c, r * 0.28, -r * 0.36, r * 0.86, r * 0.72, r * 0.2, "#203c41");
+    box(c, r * 0.34, -r * 0.29, r * 0.74, r * 0.58, r * 0.15, i % 2 ? "#2f898c" : "#2e7b7e");
+    line(c, "#3fb9bd", r * 0.06, [r * 0.71, -r * 0.24, r * 0.71, r * 0.24]);
     c.restore();
   }
-  dot(c, 0, 0, r * 0.4, "#ff9d3c");
-  dot(c, 0, 0, r * 0.26, "#ffe98a");
+  dot(c, 0, 0, r * 0.4, "#265e37");
+  dot(c, 0, 0, r * 0.26, "#58a13b");
   c.restore();
 }
 
 export function crystals(c: Brush, x: number, y: number, s: number) {
-  glow(c, x, y - s * 0.4, s * 1.3, "90,235,255", 0.4);
+  glow(c, x, y - s * 0.4, s * 1.3, "48,142,145", 0.4);
   for (const [dx, h, w, a] of [[-0.3, 0.7, 0.14, -0.35], [0.28, 0.6, 0.13, 0.4], [0, 1, 0.18, 0.03]]) {
     c.save();
     c.translate(x + dx * s, y);
     c.rotate(a);
-    poly(c, "#1c9fd8", [-w * s, 0, -w * s, -h * s * 0.7, 0, -h * s, w * s, -h * s * 0.7, w * s, 0]);
-    poly(c, "#8ff6ff", [-w * s, 0, -w * s, -h * s * 0.7, 0, -h * s, -w * s * 0.1, 0]);
+    poly(c, "#2a5d5f", [-w * s, 0, -w * s, -h * s * 0.7, 0, -h * s, w * s, -h * s * 0.7, w * s, 0]);
+    poly(c, "#6fe8cb", [-w * s, 0, -w * s, -h * s * 0.7, 0, -h * s, -w * s * 0.1, 0]);
     c.restore();
   }
 }
@@ -252,14 +252,14 @@ export function crystals(c: Brush, x: number, y: number, s: number) {
 export function potted(c: Brush, x: number, y: number, s: number, kind = 0) {
   poly(c, palette.copperDark, [x - s * 0.34, y - s * 0.42, x + s * 0.34, y - s * 0.42, x + s * 0.24, y, x - s * 0.24, y]);
   poly(c, palette.copper, [x - s * 0.34, y - s * 0.42, x + s * 0.05, y - s * 0.42, x, y, x - s * 0.24, y]);
-  box(c, x - s * 0.4, y - s * 0.5, s * 0.8, s * 0.14, s * 0.05, "#ffb27a");
+  box(c, x - s * 0.4, y - s * 0.5, s * 0.8, s * 0.14, s * 0.05, "#2e7042");
   if (kind === 0) fern(c, x, y - s * 0.48, s * 0.95);
   else if (kind === 1) reeds(c, x, y - s * 0.48, s * 0.9, x);
   else solarBloom(c, x, y - s * 0.46, s * 1.4);
 }
 
 /** Vines hanging from a ceiling or ledge. */
-export function vines(c: Brush, x: number, y: number, w: number, h: number, seed: number, bloom = "#ff7fc4") {
+export function vines(c: Brush, x: number, y: number, w: number, h: number, seed: number, bloom = "#e6cf72") {
   const n = Math.round(w / 7);
   for (let i = 0; i < n; i++) {
     const px = x + ((i + 0.5) / n) * w,
@@ -268,17 +268,17 @@ export function vines(c: Brush, x: number, y: number, w: number, h: number, seed
     c.beginPath();
     c.moveTo(px, y);
     c.quadraticCurveTo(px + sway, y + len * 0.5, px + sway * 0.5, y + len);
-    c.strokeStyle = "#1f7f96";
+    c.strokeStyle = "#224243";
     c.lineWidth = 0.9;
     c.stroke();
     for (let j = 2; j < len; j += 4) {
       const f = j / len,
         lx = px + sway * (f < 0.5 ? f * 1.4 : 0.7 - (f - 0.5) * 0.4);
-      leaf(c, lx, y + j, 3.6, j % 8 < 4 ? 0.5 : 2.6, (i + j) % 3 ? palette.leafDark : "#35c79f", 0.42);
+      leaf(c, lx, y + j, 3.6, j % 8 < 4 ? 0.5 : 2.6, (i + j) % 3 ? palette.leafDark : "#3f9a84", 0.42);
     }
     if (hash(seed, i + 11) > 0.5) {
       dot(c, px + sway * 0.5, y + len, 1.7, bloom);
-      dot(c, px + sway * 0.5, y + len, 0.7, "#fff0b0");
+      dot(c, px + sway * 0.5, y + len, 0.7, "#60b041");
     }
   }
 }
@@ -290,7 +290,7 @@ export function mossClumps(c: Brush, x: number, y: number, w: number, seed: numb
     const px = x + ((i + hash(seed, i) * 0.7) / n) * w,
       r = mix(2.6, 5.4, hash(seed, i + 3));
     blob(c, [px - r, y, px - r * 0.8, y - r * 0.9, px, y - r * 1.25, px + r * 0.9, y - r * 0.8, px + r, y]);
-    c.fillStyle = i % 2 ? "#ff9a4a" : "#ffad4f";
+    c.fillStyle = i % 2 ? "#286239" : "#29643a";
     c.fill();
   }
 }

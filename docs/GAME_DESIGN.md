@@ -4,7 +4,7 @@
 
 **Status:** v0.3 slice implemented: the v0.2 slice (Chunks 0–4) plus *Every Death Leaves a Tool*, the body-property sandbox. It replaces the v0.1 mining slice *Below, Beloved*, which remains in git history at `ca6f8c1`.
 **Hook:** an immortal android trying to become human by dying, in a world where every body it leaves behind becomes a new tool.
-**Genre:** Magical solarpunk sandbox platformer, drawn as glossy vector art. Absurdist comedy with a heartwarming core.
+**Genre:** Magical solarpunk sandbox platformer with four interchangeable skins. Absurdist comedy with a heartwarming core.
 **Platform:** Landscape browser play with keyboard or touch controls.
 
 A cheerful maintenance android finds a torn scrap of paper that reads **"ONLY HUMANS DIE."** It wants to be human, so it does the logical thing: it dies. Its replicator pod disagrees, and every time it prints a fresh copy. The old body stays exactly where it fell, stiff as a board. The neighbours have opinions.
@@ -81,7 +81,7 @@ Their lines are short and state-driven. They change with the attempt count, spec
 
 ## Presentation
 
-A live corner of the block, drawn with the game’s own art, opens the game alongside **Start** and a short **How to play** section. The playable block is a solarpunk neighborhood grown into a glowing violet forest, set to the original *Garden Steps* score. See [Visual direction](VISUAL_DIRECTION.md).
+A live corner of the block, drawn with the game’s own art, opens the game alongside **Start** and a short **How to play** section. The playable block is a solarpunk neighborhood at midnight by default. Three other skins repaint it as clay and porcelain, an early jungle civilization, or a noir city, at any moment and without changing play. All are set to the original *Garden Steps* score. See [Visual direction](VISUAL_DIRECTION.md).
 
 ## Out of scope
 

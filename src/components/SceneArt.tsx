@@ -3,7 +3,7 @@ import { createGame, type Body } from "../game/simulation";
 import { PLAYER_H, PLAYER_W } from "../game/balance";
 import { scene } from "../rendering/drawWorld";
 import { REST, sitting } from "../rendering/rig";
-import { drawRobot } from "../rendering/robot";
+import { skin } from "../rendering/skins";
 import { box, dot, line, T } from "../rendering/vector";
 
 type Shot = {
@@ -85,22 +85,23 @@ export function SceneArt({ kind, className, label }: { kind: "menu" | "question"
   return <canvas ref={ref} className={className} role="img" aria-label={label} />;
 }
 
-/** The android and its scrap of paper. */
+/** The hero and its scrap of paper. */
 function reading(c: CanvasRenderingContext2D, x: number, y: number, t: number) {
+  const worn = skin(),
+    tilt = Math.sin(t / 60) * 0.06;
   c.save();
   c.translate(x, y);
   c.scale(2, 2);
-  dot(c, 1, 0.2, 13, "rgba(26,16,64,.4)", 1.6);
-  const tilt = Math.sin(t / 60) * 0.06;
-  const s = drawRobot(
+  dot(c, 1, 0.2, 13, "rgba(8,8,20,.36)", 1.6);
+  worn.player(
     c,
     { ...REST, ...sitting(0), lean: 0.02, head: 0.16 + tilt, nearArm: 0.75, nearElbow: 0.75, farArm: 1, farElbow: 0.6 },
-    { t, sprout: 0.2 + tilt * 2, face: t % 260 > 252 ? "blink" : "open" },
+    { t, stance: "sit", sprout: 0.2 + tilt * 2, face: t % 260 > 252 ? "blink" : "open", rebuilt: false },
   );
-  c.translate((s.arms.near.hand.x + s.arms.far.hand.x) / 2 + 2, s.arms.near.hand.y - 2.6);
+  c.translate(worn.paper.x, worn.paper.y);
   c.rotate(-0.16 + tilt);
-  box(c, -4, -3.6, 8, 6.6, 0.7, "#2a1650");
+  box(c, -4, -3.6, 8, 6.6, 0.7, worn.tones.ink);
   box(c, -3.4, -3, 6.8, 5.4, 0.4, "#fff4dc");
-  for (const dy of [-1.4, 0.1, 1.5]) line(c, "#8a6cc0", 0.6, [-2.2, dy, dy > 1 ? 0.4 : 2.2, dy]);
+  for (const dy of [-1.4, 0.1, 1.5]) line(c, "#8a7c70", 0.6, [-2.2, dy, dy > 1 ? 0.4 : 2.2, dy]);
   c.restore();
 }

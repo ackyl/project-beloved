@@ -4,6 +4,15 @@
 
 **v0.3, Every Death Leaves a Tool** now has a [solarpunk visual pass](VISUAL_DIRECTION.md). The authored level, all five body properties, simulation rules and version 2 saves are unchanged.
 
+### Four skins and a joystick, December 24, 2026
+
+- Replaced the D-pad with a floating joystick on the left and Use, Grab / Throw and Jump on the right. The view is closer on phones, held thumbs no longer select or zoom the page, and starting on a phone asks for full screen where the browser allows it.
+- Added four [skins](VISUAL_DIRECTION.md#skins) that change at any time from the brush button, V, Pause or the main menu: Midnight Solarpunk (the previous art in a darker teal palette), Clay & Porcelain, Jungle Automaton and Noir Automaton. The level, rules, saves and `src/game/` are unchanged.
+- Passed TypeScript, all 153 Vitest checks in 12 files (five new, for choosing and remembering skins) and the production build. The bundle is 508 kB, 177 kB compressed, which triggers Vite's size notice.
+- Checked in headless Chromium. In all four skins: running, jumping, climbing, carrying, a canal death and reprint, every body type, the twist, the party, the menu, guide, Death Board, death card, the phone layout at 667 × 375 and the rotate prompt. At 844 × 390 with emulated touch, changed skins four times in mid-jump; position, speed and held controls carried on.
+- Frame times held at 16.7 ms while running in every skin at 1280 × 720 and double density. Changing skins cost at most one 33 ms frame.
+- Not checked: real phones, Safari, Firefox and slower computers.
+
 ### Vector forest and rigged android, December 23, 2026
 
 - Redrew the whole game in code as glossy vector art: a violet and gold enchanted forest that keeps the solar panels, turbines, gardens and machines. See [Visual direction](VISUAL_DIRECTION.md). The generated WebP sheets, menu hero image, Pixelify Sans and the pixel renderer are gone. The canvas now draws at device resolution.

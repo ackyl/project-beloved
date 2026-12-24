@@ -13,6 +13,7 @@ import { BOARD } from "../game/data/deaths";
 import type { LastDeath } from "../game/state";
 import { Sound } from "../game/sound";
 import { TouchControls } from "./TouchControls";
+import { useTouch } from "./useTouch";
 import { HowToPlay } from "./HowToPlay";
 import { GameCanvas } from "./GameCanvas";
 import { SceneArt } from "./SceneArt";
@@ -27,7 +28,12 @@ import { NEIGHBOURS } from "../game/data/neighbours";
 import { view } from "../rendering/drawWorld";
 import { T } from "../rendering/vector";
 import { centerX } from "../game/physics";
+import { nextSkin, rememberSkin } from "../rendering/skins";
+import { Portrait } from "./Portrait";
+import { SkinPicker } from "./SkinPicker";
+import { useSkinnedPage } from "./useSkin";
 import "../styles/menu.css";
+import "../styles/skins.css";
 
 type Bubble = { key: number; who: string; text: string; until: number };
 const BUBBLE_MS = 3800;
@@ -40,6 +46,7 @@ const moveKeys: Record<string, Direction> = {
   ArrowDown: "down",
 };
 const CARD_MS = 4800;
+const NAME_MS = 1800;
 const orientation = window.matchMedia("(orientation: portrait)");
 
 type Modal = "guide" | "pause" | "board" | "paper" | "restart" | null;
@@ -53,21 +60,24 @@ function storage(): Store | null {
   }
 }
 
+rememberSkin(storage());
+
 function MainMenu({ start }: { start: () => void }) {
   return (
     <main className="main-menu" aria-labelledby="main-menu-title">
-      <SceneArt kind="menu" className="menu-hero" label="A small android on golden moss beneath a dripping golden tree, with a few of its old bodies nearby and a glowing violet forest behind." />
+      <SceneArt kind="menu" className="menu-hero" label="A small android on the edge of its block, with a few of its old bodies nearby." />
       <div className="menu-copy">
         <p className="menu-series">Project Beloved</p>
         <h1 id="main-menu-title">Every Death is a Toll</h1>
         <button className="menu-start" type="button" onClick={start}>
           Start
         </button>
+        <SkinPicker />
         <section className="menu-help" aria-labelledby="menu-help-title">
           <h2 id="menu-help-title">How to play</h2>
           <ol>
-            <li>Use the arrows or D-pad to move, jump, and climb.</li>
-            <li>Use E or Use to operate machines and meet the neighbours.</li>
+            <li>Move, jump and climb with the arrow keys, or the joystick and Jump.</li>
+            <li>Press E or Use to work machines and meet the neighbours.</li>
             <li>Grab and throw old bodies with Q or Grab / Throw. Stack them to reach new places.</li>
           </ol>
         </section>
@@ -77,6 +87,8 @@ function MainMenu({ start }: { start: () => void }) {
 }
 
 export function App() {
+  useTouch();
+  const worn = useSkinnedPage();
   const [g, setG] = useState<GameState>(() => load(storage()) ?? createGame()),
     [dark, setDark] = useState<{ who: string; text: string }[] | null>(null),
     [modal, setModal] = useState<Modal>(null),
@@ -84,6 +96,7 @@ export function App() {
     [sound] = useState(() => new Sound()),
     [audio, setAudio] = useState(false),
     [card, setCard] = useState<LastDeath | null>(null),
+    [named, setNamed] = useState(false),
     [found, setFound] = useState<TraitId | null>(null),
     [hint, setHint] = useState<string | null>(null),
     [carrying, setCarrying] = useState(g.player.holding !== null),
@@ -95,6 +108,7 @@ export function App() {
     returnFocus = useRef<HTMLElement | null>(null),
     cardTimer = useRef(0),
     foundTimer = useRef(0),
+    nameTimer = useRef(0),
     bubbleKey = useRef(0),
     bubbleLayer = useRef<HTMLDivElement>(null),
     playtest = useRef(newPlaytest()),
@@ -158,6 +172,15 @@ export function App() {
     setModal(next);
   };
 
+  /** Next look, without missing a step. The name shows briefly: it is hard to tell what you got otherwise. */
+  const change = () => {
+    nextSkin();
+    sound.boing();
+    setNamed(true);
+    window.clearTimeout(nameTimer.current);
+    nameTimer.current = window.setTimeout(() => setNamed(false), NAME_MS);
+  };
+
   useEffect(() => {
     if (portrait) return;
     if (modal) {
@@ -199,6 +222,9 @@ export function App() {
       } else if (e.code === "KeyE") {
         e.preventDefault();
         if (down && !e.repeat) command(g, { type: "interact" });
+      } else if (e.code === "KeyV") {
+        e.preventDefault();
+        if (down && !e.repeat) change();
       }
     };
     window.addEventListener("keydown", key);
@@ -233,6 +259,7 @@ export function App() {
     () => () => {
       window.clearTimeout(cardTimer.current);
       window.clearTimeout(foundTimer.current);
+      window.clearTimeout(nameTimer.current);
     },
     [],
   );
@@ -358,7 +385,7 @@ export function App() {
   if (portrait) {
     return (
       <main className="rotate-screen">
-        <img src="/art/beloved.svg" alt="" width="64" height="72" />
+        <Portrait skin={worn} size={76} />
         <h1>Rotate to play</h1>
         <p>Turn your device to landscape.</p>
       </main>
@@ -371,6 +398,8 @@ export function App() {
           sound.start();
           setAudio(sound.enabled);
           setStarted(true);
+          // Phones lose half the block to browser bars. Those that can, hide them.
+          if (matchMedia("(pointer: coarse)").matches) void document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
         }}
       />
     );
@@ -382,7 +411,7 @@ export function App() {
     <main className={reduced ? "reduce-motion" : ""}>
       <header className="topbar" inert={paused}>
         <div className="identity">
-          <img width="36" height="40" src="/art/beloved.svg" alt="" />
+          <Portrait skin={worn} size={38} />
           <div>
             <h1 className="wordmark" aria-label="Project Beloved">Beloved</h1>
             <p className="status" aria-live="polite">
@@ -416,6 +445,9 @@ export function App() {
           >
             <Icon name={audio ? "sound" : "mute"} />
           </button>
+          <button className="square" title={`Change skin (V). Wearing ${worn.name}`} aria-label={`Change skin. Wearing ${worn.name}`} onClick={change}>
+            <Icon name="skin" />
+          </button>
           <button className="square" title="Pause (Esc)" aria-label="Pause" onClick={() => open("pause")}>
             <Icon name="pause" />
           </button>
@@ -428,6 +460,7 @@ export function App() {
             <kbd>E</kbd> {hint}
           </p>
         ) : null}
+        {named ? <p className="skin-name" role="status" key={worn.id}>{worn.name}</p> : null}
         <div className="bubbles" ref={bubbleLayer} aria-live="polite">
           {bubbles.map((b) => (
             <p key={b.key} className={`bubble ${b.who}`} data-who={b.who}>
@@ -467,10 +500,13 @@ export function App() {
           <li>
             <kbd>E</kbd> Use
           </li>
+          <li>
+            <kbd>V</kbd> Skin
+          </li>
           {carrying && <li className="hint">↑ + Q to throw high · ↓ + Q to set down</li>}
         </ul>
       </section>
-      <TouchControls game={g} carrying={carrying} paused={paused} />
+      <TouchControls game={g} carrying={carrying} hint={hint} paused={paused} />
       {modal ? (
         <div className="scrim" ref={dialog}>
           {modal === "guide" ? (
@@ -516,6 +552,7 @@ export function App() {
                 </button>
               </div>
               <p>The block holds its breath. The pigeons do not, but they are polite about it.</p>
+              <SkinPicker />
               <p className="micro">
                 Human {g.board.laughing ? "provisionally" : "not yet"} · Bodies {properties}/{TRAIT_ORDER.length}
               </p>

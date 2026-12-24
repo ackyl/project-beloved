@@ -43,7 +43,7 @@ export function blocks(level: Level, ch: string): Block[] {
 const GX = 27,
   GY = 19;
 const corner = (i: number, j: number) => [(i + (hash(i, j) - 0.5) * 0.7) * GX, (j + (hash(j, i + 40) - 0.5) * 0.7) * GY] as const;
-const violets = ["#4a2fb4", "#5637c4", "#4029a2", "#4c32b9", "#3a2496"];
+const violets = ["#263f42", "#2b4549", "#22383b", "#284144", "#1f3437"];
 
 /** Fills the current clip with big cracked slabs and the odd pale stone. */
 export function stoneFill(c: Brush, x0: number, y0: number, x1: number, y1: number) {
@@ -76,10 +76,10 @@ export function stoneFill(c: Brush, x0: number, y0: number, x1: number, y1: numb
       c.fill();
       c.stroke();
       // Each slab catches light along its top and carries a strata line.
-      line(c, "rgba(150,120,255,.35)", 1, [quad[0] + 1, quad[1] + 0.4, quad[2] - 1, quad[3] + 0.4]);
+      line(c, "rgba(118,189,180,.35)", 1, [quad[0] + 1, quad[1] + 0.4, quad[2] - 1, quad[3] + 0.4]);
       if (hash(i, j + 7) > 0.55) {
         const sy = my + (hash(i, j + 8) - 0.5) * 6;
-        line(c, "rgba(130,95,245,.5)", 1.7, [mx - 7, sy, mx + 4, sy + 0.6]);
+        line(c, "rgba(46,103,110,.5)", 1.7, [mx - 7, sy, mx + 4, sy + 0.6]);
       }
       if (hash(i + 11, j) > 0.78) pebble(c, b[0], b[1], mix(3, 6.2, hash(i, j + 12)), i + j * 9);
     }
@@ -94,7 +94,7 @@ export function pebble(c: Brush, x: number, y: number, r: number, seed: number) 
   }
   poly(c, palette.pebbleDark, pts);
   poly(c, palette.pebble, [pts[4], pts[5], pts[6], pts[7], pts[8], pts[9], pts[10], pts[11], x + r * 0.15, y + r * 0.05]);
-  poly(c, "#f0d3ae", [pts[6], pts[7], pts[8], pts[9], x + r * 0.15, y + r * 0.05]);
+  poly(c, "#3e704d", [pts[6], pts[7], pts[8], pts[9], x + r * 0.15, y + r * 0.05]);
 }
 
 /** Golden moss over a walkable edge. `drip` scales how far it hangs down. */
@@ -122,14 +122,14 @@ export function moss(c: Brush, x: number, y: number, w: number, seed: number, dr
     c.fill();
   };
   drape(8.5 * drip, palette.mossDark, 5, 8);
-  drape(4.6 * drip, vertical(c, y, y + 6, "#ffe06a", "#ffb02e"), 1, 6);
+  drape(4.6 * drip, vertical(c, y, y + 6, "#509437", "#3a7b2e"), 1, 6);
   // Sunlit lip, and a few blades that stand up.
-  line(c, "#fff3a8", 1, [x0 + 1.6, y + 0.6, x1 - 1.6, y + 0.6]);
+  line(c, "#62ad40", 1, [x0 + 1.6, y + 0.6, x1 - 1.6, y + 0.6]);
   const tufts = Math.floor(w / 13);
   for (let i = 0; i < tufts; i++) {
     const tx = x + ((i + hash(seed, i + 90)) / tufts) * w;
     for (const [dx, h, lean] of [[-1.1, 2.4, -1.2], [0, 3.6, 0.3], [1.2, 2.6, 1.4]])
-      poly(c, i % 3 ? "#ffc93c" : "#ff9f43", [tx + dx - 0.7, y + 0.8, tx + dx + lean, y - h * mix(0.6, 1.1, hash(seed, i + 40)), tx + dx + 0.7, y + 0.8]);
+      poly(c, i % 3 ? "#428130" : "#276038", [tx + dx - 0.7, y + 0.8, tx + dx + lean, y - h * mix(0.6, 1.1, hash(seed, i + 40)), tx + dx + 0.7, y + 0.8]);
   }
 }
 
@@ -144,7 +144,7 @@ export function loops(c: Brush, x: number, y: number, w: number, seed: number) {
     c.beginPath();
     c.moveTo(a, y + 3);
     c.bezierCurveTo(a + 1, y + 16 + hash(seed, i + 8) * 9, b - 5, y + 18, b, y + 3);
-    c.strokeStyle = "#ff9d5c";
+    c.strokeStyle = "#2a673d";
     c.lineWidth = 0.9;
     c.stroke();
   }
@@ -171,12 +171,12 @@ function island(c: Brush, s: Span) {
   for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
   c.closePath();
   c.clip();
-  c.fillStyle = vertical(c, y, y + depth + 4, "#5a3bcb", "#2a1a78");
+  c.fillStyle = vertical(c, y, y + depth + 4, "#2c494c", "#18292c");
   c.fillRect(x - 2, y, w + 4, depth + 8);
   for (let i = 0; i < n; i++) {
     const ax = under[i * 2],
       ay = under[i * 2 + 1];
-    poly(c, i % 2 ? "rgba(120,86,235,.55)" : "rgba(28,16,92,.5)", [ax, ay + 2, ax + 5, y, ax + 13, y, ax + 9, ay - 1]);
+    poly(c, i % 2 ? "rgba(47,94,101,.55)" : "rgba(17,31,33,.5)", [ax, ay + 2, ax + 5, y, ax + 13, y, ax + 9, ay - 1]);
   }
   c.restore();
   for (let i = 0; i < n; i++) if (hash(seed, i + 20) > 0.62) pebble(c, under[i * 2] + 6, y + depth * 0.62, mix(2.4, 4, hash(seed, i + 21)), seed + i);
@@ -190,7 +190,7 @@ function shelf(c: Brush, s: Span) {
     w = s.w * T;
   for (const px of [x + 8, x + w - 10]) poly(c, palette.barkDark, [px, y + 3, px + 3, y + 3, px + 1.5, y + 11]);
   box(c, x - 1, y, w + 2, 4, 1.4, palette.ink);
-  box(c, x - 0.5, y + 0.3, w + 1, 2.8, 1.2, vertical(c, y, y + 3, "#ffc078", "#d9694f"));
+  box(c, x - 0.5, y + 0.3, w + 1, 2.8, 1.2, vertical(c, y, y + 3, "#2e7042", "#2d4f37"));
 }
 
 function ladder(c: Brush, x: number, y0: number, y1: number) {
@@ -208,13 +208,13 @@ function ladder(c: Brush, x: number, y0: number, y1: number) {
   };
   for (let y = top + 4; y < end - 1; y += 8) {
     line(c, palette.ink, 3.4, [cx - 5, y, cx + 5, y]);
-    line(c, "#ffd45c", 2, [cx - 5, y, cx + 5, y]);
-    line(c, "#fff3b0", 0.7, [cx - 4.4, y - 0.5, cx + 4, y - 0.5]);
+    line(c, "#498e34", 2, [cx - 5, y, cx + 5, y]);
+    line(c, "#63b041", 0.7, [cx - 4.4, y - 0.5, cx + 4, y - 0.5]);
   }
   for (const side of [-1, 1]) {
     rail(side, 3.4, palette.ink);
-    rail(side, 2.1, "#ff9145");
-    rail(side - side * 0.05, 0.6, "#ffd08a");
+    rail(side, 2.1, "#276139");
+    rail(side - side * 0.05, 0.6, "#4ba13b");
   }
 }
 
@@ -228,7 +228,7 @@ function gear(c: Brush, x: number, y: number, r: number, fill: string) {
   c.closePath();
   c.fillStyle = fill;
   c.fill();
-  dot(c, x, y, r * 0.38, "#142a66");
+  dot(c, x, y, r * 0.38, "#132225");
 }
 
 /** Magnetic scrap: always teal steel with a bright seam, so magnets have something to aim for. */
@@ -237,29 +237,29 @@ function scrap(c: Brush, b: Block) {
     y = b.y * T,
     w = b.w * T,
     h = b.h * T;
-  box(c, x, y, w, h, 2.4, "#0f1f5c");
-  box(c, x + 0.7, y + 0.7, w - 1.4, h - 1.4, 2, vertical(c, y, y + h, "#3fa3c9", "#1d4f9c"));
+  box(c, x, y, w, h, 2.4, "#101e21");
+  box(c, x + 0.7, y + 0.7, w - 1.4, h - 1.4, 2, vertical(c, y, y + h, "#355d5f", "#1d3438"));
   if (b.w === 1) {
     // A plate wall: ribs, rivets and a seam of light.
     for (let j = 0; j < b.h; j++) {
       const ty = y + j * T;
-      box(c, x + 2.4, ty + 2.2, 11.2, 11.6, 1.6, j % 2 ? "#235f9f" : "#2a72ae");
-      for (const [dx, dy] of [[4, 4], [12, 4], [4, 12], [12, 12]]) dot(c, x + dx, ty + dy, 0.6, "#9fe6f5");
-      line(c, "#56e8f5", 0.9, [x + 6, ty + 8, x + 10, ty + 8]);
+      box(c, x + 2.4, ty + 2.2, 11.2, 11.6, 1.6, j % 2 ? "#254748" : "#2a4e4f");
+      for (const [dx, dy] of [[4, 4], [12, 4], [4, 12], [12, 12]]) dot(c, x + dx, ty + dy, 0.6, "#439c9f");
+      line(c, "#46d6b5", 0.9, [x + 6, ty + 8, x + 10, ty + 8]);
     }
   } else {
     c.save();
     c.beginPath();
     c.roundRect(x + 3, y + 3, w - 6, h - 6, 1.6);
     c.clip();
-    c.fillStyle = "#173a7e";
+    c.fillStyle = "#172a2d";
     c.fillRect(x, y, w, h);
     const n = Math.round((w * h) / 190);
     for (let i = 0; i < n; i++) {
       const px = x + 4 + hash(b.x, i) * (w - 8),
         py = y + 5 + hash(b.y, i + 7) * (h - 9),
         s = mix(3.4, 7.5, hash(i, b.x)),
-        tone = ["#3a86bd", "#2a62a8", "#58b4cf", "#7a5bd0", "#e08a5a"][Math.floor(hash(i, b.y) * 5)];
+        tone = ["#335658", "#294b4c", "#3c6869", "#335256", "#2f553a"][Math.floor(hash(i, b.y) * 5)];
       const pick = Math.floor(hash(i, 3) * 4);
       if (pick === 0) gear(c, px, py, s, tone);
       else if (pick === 1) line(c, tone, s * 0.5, [px - s, py + s * 0.4, px + s, py - s * 0.5]);
@@ -268,18 +268,18 @@ function scrap(c: Brush, b: Block) {
         c.translate(px, py);
         c.rotate(hash(i, 4) * 3);
         box(c, -s, -s * 0.6, s * 2, s * 1.2, 1.2, tone);
-        box(c, -s * 0.6, -s * 0.2, s * 1.2, s * 0.4, 0.4, "rgba(15,31,92,.5)");
+        box(c, -s * 0.6, -s * 0.2, s * 1.2, s * 0.4, 0.4, "rgba(16,30,33,.5)");
         c.restore();
       }
     }
     c.restore();
     // Straps round the bale.
     for (const f of b.w > 4 ? [0.2, 0.5, 0.8] : [0.28, 0.72]) {
-      box(c, x + w * f - 1.8, y + 0.6, 3.6, h - 1.2, 0.6, "#123072");
-      line(c, "#56e8f5", 0.9, [x + w * f, y + 4, x + w * f, y + h - 4]);
+      box(c, x + w * f - 1.8, y + 0.6, 3.6, h - 1.2, 0.6, "#142529");
+      line(c, "#46d6b5", 0.9, [x + w * f, y + 4, x + w * f, y + h - 4]);
     }
   }
-  line(c, "#b6fbff", 1.1, [x + 2, y + 0.9, x + w - 2, y + 0.9]);
+  line(c, "#8cecd6", 1.1, [x + 2, y + 0.9, x + w - 2, y + 0.9]);
 }
 
 /** Roof water tank: solid and magnetic, but clearly full of water. */
@@ -288,15 +288,15 @@ function tank(c: Brush, b: Block) {
     y = b.y * T,
     w = b.w * T,
     h = b.h * T;
-  box(c, x, y, w, h, 5, "#0f1f5c");
-  box(c, x + 1, y + 1, w - 2, h - 2, 4, vertical(c, y, y + h, "#5fd0e0", "#1d5fa8"));
-  box(c, x + 6, y + 8, w - 12, h - 15, 5, "#0e2a72");
-  box(c, x + 7.2, y + 9.2, w - 14.4, h - 17.4, 4, vertical(c, y + 9, y + h, "#1c4cae", "#1fb8d8"));
+  box(c, x, y, w, h, 5, "#101e21");
+  box(c, x + 1, y + 1, w - 2, h - 2, 4, vertical(c, y, y + h, "#3b7577", "#24494b"));
+  box(c, x + 6, y + 8, w - 12, h - 15, 5, "#132528");
+  box(c, x + 7.2, y + 9.2, w - 14.4, h - 17.4, 4, vertical(c, y + 9, y + h, "#1f393e", "#2b5d5f"));
   c.save();
   c.beginPath();
   c.roundRect(x + 7.2, y + 9.2, w - 14.4, h - 17.4, 4);
   c.clip();
-  c.fillStyle = "#38dcec";
+  c.fillStyle = "#307174";
   c.beginPath();
   c.moveTo(x, y + 21);
   for (let i = 0; i <= 8; i++) c.lineTo(x + (i * w) / 8, y + 19.5 + (i % 2) * 1.8);
@@ -307,9 +307,9 @@ function tank(c: Brush, b: Block) {
   for (let i = 0; i < 9; i++) dot(c, x + 10 + hash(i, 1) * (w - 20), y + 24 + hash(i, 2) * 14, 0.6 + hash(i, 3), "rgba(255,255,255,.55)");
   c.restore();
   line(c, "rgba(255,255,255,.7)", 1.4, [x + 11, y + 13, x + 11, y + 24]);
-  for (const px of [x + 3.4, x + w - 3.4]) for (let i = 0; i < 4; i++) dot(c, px, y + 7 + i * 11, 0.9, "#d2fbff");
-  line(c, "#d6fdff", 1.2, [x + 5, y + 1.1, x + w - 5, y + 1.1]);
-  glow(c, x + w / 2, y + h / 2, 30, "90,235,255", 0.16);
+  for (const px of [x + 3.4, x + w - 3.4]) for (let i = 0; i < 4; i++) dot(c, px, y + 7 + i * 11, 0.9, "#44bcc1");
+  line(c, "#a3f0de", 1.2, [x + 5, y + 1.1, x + w - 5, y + 1.1]);
+  glow(c, x + w / 2, y + h / 2, 30, "48,142,145", 0.16);
 }
 
 /** All ground, in draw order. Interior dressing goes between the two calls. */
@@ -327,18 +327,18 @@ export function terrain(c: Brush, level: Level, x0: number, y0: number, x1: numb
     c.clip();
     stoneFill(c, x0, y0, x1, y1);
     // The street darkens with depth.
-    c.fillStyle = vertical(c, 30 * T, 33 * T, "rgba(20,10,70,0)", "rgba(20,10,70,.55)");
+    c.fillStyle = vertical(c, 30 * T, 33 * T, "rgba(12,23,25,0)", "rgba(12,23,25,.55)");
     c.fillRect(x0, 30 * T, x1 - x0, 3 * T + 40);
     c.restore();
     for (const s of rock)
       for (let x = s.x; x < s.x + s.w; x++) {
         if (s.y + 1 < level.h && !isSolid(level, x, s.y + 1)) {
-          c.fillStyle = "rgba(20,10,70,.5)";
+          c.fillStyle = "rgba(12,23,25,.5)";
           c.fillRect(x * T, (s.y + 1) * T - 3, T, 3);
         }
         for (const side of [-1, 1])
           if (x + side >= 0 && x + side < level.w && !isSolid(level, x + side, s.y)) {
-            c.fillStyle = side < 0 ? "rgba(160,130,255,.55)" : "rgba(20,10,70,.45)";
+            c.fillStyle = side < 0 ? "rgba(124,192,183,.55)" : "rgba(12,23,25,.45)";
             c.fillRect(side < 0 ? x * T : (x + 1) * T - 1.6, s.y * T, 1.6, T);
           }
       }

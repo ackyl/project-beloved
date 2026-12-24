@@ -11,7 +11,7 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
 
   return (
     <section className={showControls ? "dialog guide" : "dialog guide welcome"} role="dialog" aria-modal="true" aria-labelledby="guide-title">
-      {!showControls && <SceneArt kind="question" className="cover" label="A little android sitting on golden moss, puzzling over a torn piece of paper." />}
+      {!showControls && <SceneArt kind="question" className="cover" label="A little android sitting on the ground, puzzling over a torn piece of paper." />}
       <header className="guide-header">
         <div>
           {showControls && <p className="eyebrow">Project Beloved</p>}
@@ -28,9 +28,9 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
             Stack, throw and use your old bodies to reach new places, and ask Rook if you need a hint.
           </p>
           <dl className="guide-controls">
-            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Walk</dd></div>
-            <div><dt><kbd>↑</kbd></dt><dd>Jump or climb a nearby ladder</dd></div>
-            <div><dt><kbd>↓</kbd></dt><dd>Climb down or drop through a platform</dd></div>
+            <div><dt><span className="guide-key"><kbd>←</kbd> <kbd>→</kbd></span><span className="guide-touch">Joystick</span></dt><dd>Walk</dd></div>
+            <div><dt><kbd className="guide-key">↑</kbd><span className="guide-touch">Jump</span></dt><dd>Jump<span className="guide-key">, or climb a nearby ladder</span></dd></div>
+            <div><dt><kbd className="guide-key">↓</kbd><span className="guide-touch">Stick up / down</span></dt><dd><span className="guide-touch">Climb a ladder, or d</span><span className="guide-key">Climb down or d</span>rop through a platform</dd></div>
             <div>
               <dt><kbd className="guide-key">E</kbd><span className="guide-touch">Use</span></dt>
               <dd>Talk to neighbours or use objects</dd>
@@ -39,9 +39,10 @@ export function HowToPlay({ play, skip }: { play: () => void; skip: () => void }
               <dt><kbd className="guide-key">Q</kbd><span className="guide-touch">Grab / Throw</span></dt>
               <dd>Pick up an object or throw what you’re carrying</dd>
             </div>
+            <div className="guide-key"><dt><kbd>V</kbd></dt><dd>Change the skin, any time</dd></div>
           </dl>
           <p className="guide-tip">
-            Hold ← or → with ↑ to jump across a gap. Hold ↑ while throwing to aim high, or ↓ to set the object down.
+            Hold <span className="guide-key">↑</span><span className="guide-touch">the stick up</span> while throwing to aim high, or <span className="guide-key">↓</span><span className="guide-touch">down</span> to set the object down.
           </p>
           <p className="guide-tip">
             Open the Death Board<span className="guide-key"> with <kbd>Tab</kbd></span> to track discoveries.

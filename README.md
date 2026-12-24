@@ -23,18 +23,26 @@ The main menu covers the basic controls. A longer guide is available from Pause.
 
 ## Controls
 
-On mobile, use the right D-pad to walk, jump and climb. The left buttons grab or throw objects and talk to neighbours or use nearby objects. Hold Up or Down on the D-pad while throwing to throw high or set the item down.
+On mobile, a joystick appears under your left thumb, and Use, Grab / Throw and Jump sit under your right. Push the stick up at a ladder to climb. Hold it up or down while throwing to throw high or set the item down.
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
 | Pause | Esc | Pause button |
-| Walk | ← / → | Left / Right |
-| Jump or climb a nearby ladder | ↑ | Up |
-| Climb down or drop through a platform | ↓ | Down |
+| Walk | ← / → | Joystick |
+| Jump | ↑ | Jump |
+| Climb a nearby ladder | ↑ | Joystick up |
+| Climb down or drop through a platform | ↓ | Joystick down |
 | Grab or throw | Q. Use ↑ + Q to throw high or ↓ + Q to set down. | Grab / Throw |
 | Use, talk | E | Use |
 | Death Board | Tab | Death Board button |
-| Skip to the replicator | ↑, Q or E while dead | Up, Grab / Throw, or Use |
+| Change skin | V | Brush button |
+| Skip to the replicator | ↑, Q or E while dead | Jump, Grab / Throw, or Use |
+
+## Skins
+
+The same block comes in four skins: **Midnight Solarpunk**, **Clay & Porcelain**, **Jungle Automaton** and **Noir Automaton**. Pick one on the main menu or in Pause, or press V to change in the middle of play. A skin changes how everything looks and nothing about how it plays. The browser remembers your choice.
+
+![The same moment in all four skins](docs/skins.png)
 
 ## Verification
 

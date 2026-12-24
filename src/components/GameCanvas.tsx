@@ -33,8 +33,8 @@ export function GameCanvas({
       scale = 1;
     const resize = () => {
       const { width, height } = viewport.getBoundingClientRect();
-      // Keep the street and both storeys in frame on desktop.
-      const worldHeight = height < 500 ? 238 : 280;
+      // Both storeys on desktop. Closer on phones, where the android would be tiny.
+      const worldHeight = height < 500 ? 196 : 280;
       const zoom = Math.max(height / worldHeight, width / 730, 0.1);
       // Vector art is drawn at the screen's own resolution, within reason.
       const density = Math.min(window.devicePixelRatio || 1, 2, MAX_PIXELS / Math.max(1, width));

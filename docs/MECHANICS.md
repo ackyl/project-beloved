@@ -16,7 +16,7 @@ Explore the block, discover deaths, and return from the replicator. Old bodies s
 - **Dropping below you:** in the air, use Down + Q to drop what you carry straight under your feet, then land on it. That is how towers of old bodies get built.
 - **Placement is always valid.** A released prop goes to the first free spot: where it was carried (when throwing) or in front of your feet (when setting down). If that spot is blocked, it goes inside your own box, which is always free.
 - **Interact (E):** talk to neighbours and use objects like the vending machine, crane controls, fryer or replicator.
-- **Controls:** Left and Right to walk, Up to jump or climb, Down to climb down or drop through a platform, Q to grab or throw, E to interact, Tab for the Death Board, Esc to pause. On mobile, the right D-pad supplies the arrow directions and the left buttons supply Grab / Throw and Use.
+- **Controls:** Left and Right to walk, Up to jump or climb, Down to climb down or drop through a platform, Q to grab or throw, E to interact, Tab for the Death Board, V to change the skin, Esc to pause. On mobile, a joystick under the left thumb walks, climbs and aims throws, and buttons on the right supply Use, Grab / Throw and Jump. Pushing the stick up never jumps; away from a ladder it does nothing.
 - When two opposing directions are held, the most recently pressed one wins. Releasing it resumes the other.
 - **Ladders:** press Up beside a ladder or Down at its top to climb. The top of a ladder works as a one-way platform. Release Up or Down and press Left or Right to let go.
 
@@ -159,6 +159,8 @@ Saving during the dark resumes as "feedstock low", so the twist is never skipped
 Progress saves in the browser (save version 2): the attempt count, the board, every body and prop with its property and whether it is stuck, discovered properties, one-off remarks already made, talk counts, crumbs and twist state. Version 1 saves still load, with plain bodies. A body whose saved box overlaps a wall slightly is nudged to the nearest free spot; one buried deeper is dropped. Saved stuck magnets are re-checked on load: one that no longer touches scrap metal, directly or through a chain of stuck magnets, lets go and falls. It saves on each death, respawn and twist step, every 5 s, and when the page is hidden or closed. **Start over…** in the pause menu erases it after a confirmation.
 
 **Copy playtest notes** in the pause menu copies a plain-text log of the session since the page opened: play time (paused time is not simulated, so not counted), deaths and new discoveries with their times, the first body of each property, the first spring bounce and magnet stick, powering the freight lift and the yard fan, reaching Bas's loft and the twist, plus which of the spring, lift, fan and loft milestones were not reached. The log is not saved, so a reload starts a new one. If the browser blocks copying, the notes appear in a box to select.
+
+**Skins** are presentation only. Changing one never touches the simulation, and the choice is stored apart from the save, so starting over keeps it.
 
 ## Edge cases
 

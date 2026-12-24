@@ -18,13 +18,13 @@ export type Colors = {
   leafDark: string;
 };
 export const ivory: Colors = {
-  ink: "#2a1650",
-  shell: "#fff1dc",
+  ink: "#0b1c24",
+  shell: "#ecefe4",
   light: "#ffffff",
-  shade: "#d9b4d6",
-  joint: "#3b3f9e",
+  shade: "#a9bcb8",
+  joint: "#2f5f68",
   trim: "#ff9d4d",
-  visor: "#24124f",
+  visor: "#0c2028",
   eye: "#74f7ff",
   leaf: "#6af0a0",
   leafDark: "#1fa88c",
@@ -253,7 +253,7 @@ export function drawHead(c: Brush, k: Colors, face: Face, t: number, o: { back?:
   c.closePath();
   const v = c.createLinearGradient(0, -3, 0, 3);
   v.addColorStop(0, k.visor);
-  v.addColorStop(1, "#4a2a9c");
+  v.addColorStop(1, "#1b4650");
   c.fillStyle = v;
   c.fill();
   eyes(c, face, k, t);

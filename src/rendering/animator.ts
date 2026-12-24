@@ -7,7 +7,8 @@ import type { Body, Game } from "../game/state";
 import { fading, LooseParts, type Loose, type PartKind } from "./loose";
 import * as clip from "./rig";
 import { solve, Spring, type Pose } from "./rig";
-import { bodyColors, drawPart, drawRobot, ivory, partsLost, type Face, type Slack } from "./robot";
+import { bodyColors, ivory, partsLost, type Face, type Slack } from "./robot";
+import type { Skin, Stance } from "./skins/skin";
 import { clamp, dot, glow, hash, line, mix, smooth, T, TAU, type Brush, type Point } from "./vector";
 
 /** Falls this long (in tiles) knock an arm off without being fatal. */
@@ -21,6 +22,7 @@ const PICKUP = 9;
 const SCARF = 6;
 const SCARF_LINK = 2.1;
 
+const STANCE: Record<string, Stance> = { ground: "ground", land: "ground", air: "air", climb: "climb", hang: "hang", dangle: "hang", plant: "plant" };
 type Clip = "ground" | "air" | "climb" | "hang" | "dangle" | "plant" | "land";
 /** How fast each clip takes over, as a share of the gap closed per tick. */
 const RATE: Record<Clip, number> = { ground: 0.42, air: 0.34, climb: 0.4, hang: 0.3, dangle: 0.22, plant: 0.16, land: 0.6 };
@@ -44,6 +46,7 @@ export class Animator {
   /** Ticks since the current clip, or gait, took over. */
   private held = 0;
   private clip = "";
+  private stance: Stance = "ground";
   private top = 0;
   private landAt = -99;
   private landHard = 0;
@@ -228,6 +231,7 @@ export class Animator {
 
     const [name, target] = this.choose(g, d, t);
     // Ease into a clip, then follow it exactly, so a planted foot never lags behind its stride.
+    this.stance = STANCE[name];
     const key = name + this.running;
     this.held = key === this.clip ? this.held + 1 : 0;
     this.clip = key;
@@ -357,25 +361,26 @@ export class Animator {
   }
 
   /** The player, in world coordinates. */
-  player(c: Brush, g: Game, reduced: boolean) {
+  player(c: Brush, g: Game, reduced: boolean, skin: Skin) {
     const p = this.foot(g);
     const printing = g.phase === "printing";
     const back = g.player.climbing && g.phase === "alive";
-    if (!printing) this.drawScarf(c, back);
+    if (skin.scarf && !printing) this.drawScarf(c, back);
     c.save();
     c.translate(p.x, p.y);
     c.scale(Math.abs(this.turn) < 0.12 ? 0.12 * g.player.facing : this.turn, 1);
-    drawRobot(c, printing ? clip.idle(0) : { ...this.pose, head: this.pose.head + this.headLag.x }, {
+    skin.player(c, printing ? clip.idle(0) : { ...this.pose, head: this.pose.head + this.headLag.x }, {
       face: printing ? "blink" : reduced && g.ticks % 206 >= 199 ? "open" : this.face(g),
       t: reduced ? 0 : g.ticks,
+      stance: printing ? "ground" : this.stance,
+      carrying: this.holding !== null,
       missing: this.arm ? new Set<PartKind>(["nearArm"]) : undefined,
       sprout: this.holding !== null ? 1.5 : this.sprout.x,
-      back,
       rebuilt: g.rebuilt,
       assembled: printing ? g.phaseTicks / PRINT_TICKS : undefined,
     });
     c.restore();
-    if (back) this.drawScarf(c, true);
+    if (back && skin.scarf) this.drawScarf(c, true);
   }
 
   private drawScarf(c: Brush, back: boolean) {
@@ -405,16 +410,16 @@ export class Animator {
       c.stroke();
     };
     ribbon(1.75, ivory.ink);
-    ribbon(1.25, "#ff5f93");
-    ribbon(1.25, "#ffb347", n.length - 2);
+    ribbon(1.25, "#c78458");
+    ribbon(1.25, "#ebbb4b", n.length - 2);
     if (back) return;
     // The wrap around its neck.
     line(c, ivory.ink, 3.1, [n[0].x, n[0].y, n[0].x + this.turn * 3.4, n[0].y + 0.2]);
-    line(c, "#ff5f93", 2, [n[0].x, n[0].y, n[0].x + this.turn * 3.4, n[0].y + 0.2]);
+    line(c, "#c78458", 2, [n[0].x, n[0].y, n[0].x + this.turn * 3.4, n[0].y + 0.2]);
   }
 
   /** Everything that has come off, in world coordinates. */
-  drawLoose(c: Brush, g: Game) {
+  drawLoose(c: Brush, g: Game, skin: Skin) {
     for (const l of this.loose.parts) {
       const mine = this.arm?.part === l,
         alpha = mine ? 1 : clamp(fading(l));
@@ -425,8 +430,8 @@ export class Animator {
           p = this.foot(g);
         const x = p.x + s.x * this.turn,
           y = p.y + s.y;
-        glow(c, l.x, l.y, 12, "110,246,255", 0.5);
-        for (const [w, col] of [[1.6, "rgba(110,246,255,.35)"], [0.6, "#e6ffff"]] as const) {
+        glow(c, l.x, l.y, 12, "86,228,195", 0.5);
+        for (const [w, col] of [[1.6, "rgba(86,228,195,.35)"], [0.6, "#aff2e2"]] as const) {
           c.beginPath();
           c.moveTo(x, y);
           c.quadraticCurveTo((x + l.x) / 2, (y + l.y) / 2 - 6, l.x, l.y);
@@ -439,18 +444,18 @@ export class Animator {
       c.globalAlpha = alpha;
       c.translate(l.x, l.y);
       c.rotate(l.a);
-      drawPart(c, l.kind, l.bend, l.colors, mine && g.rebuilt);
+      skin.part(c, l.kind, l.bend, l.colors, mine && g.rebuilt);
       c.restore();
     }
   }
 
-  /** Eases a picked-up thing from where it was to the top of the helmet. */
-  carryOffset(g: Game): Point {
+  /** Eases a picked-up thing from where it was to the top of the player. */
+  carryOffset(g: Game, skin: Skin): Point {
     const k = smooth((g.ticks - this.holdAt) / PICKUP);
-    const s = solve(this.pose);
+    const top = skin.carry(this.pose);
     // The simulation carries things level with the top of the player's box.
     const carriedAt = -(g.player.h - 0.05) * T;
-    return { x: mix(this.carriedFrom, s.head.x * this.turn * 0.6, k), y: mix(0, s.head.y - 4.9, k) - carriedAt };
+    return { x: mix(this.carriedFrom, top.x * this.turn, k), y: mix(0, top.y, k) - carriedAt };
   }
 
   stars(c: Brush, g: Game) {
@@ -459,7 +464,7 @@ export class Animator {
     const p = this.foot(g);
     for (let i = 0; i < 3; i++) {
       const a = age / 6 + (i * TAU) / 3;
-      dot(c, p.x + Math.cos(a) * 8.5, p.y - 25 + Math.sin(a) * 2.2, 1.1, i ? "#ffe98a" : "#6ff6ff");
+      dot(c, p.x + Math.cos(a) * 8.5, p.y - 25 + Math.sin(a) * 2.2, 1.1, i ? "#f1d184" : "#57e4c3");
     }
   }
 }
